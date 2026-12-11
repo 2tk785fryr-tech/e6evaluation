@@ -11,33 +11,31 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ITG Eval">
-<meta name="application-name" content="ITG Eval">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>ITG E-6 Brag Sheet &amp; Eval Prompt Builder</title>
+<title>ITG Eval Toolkit</title>
 <style>
   :root{
     --ink:#15181C;
     --steel:#242A31;
-    --steel-2:#39424C;
+    --steel-2:#2E353D;
     --paper:#F6F6F3;
     --card:#FFFFFF;
     --rule:#D2D6D0;
     --rule-soft:#E6E8E3;
+    --muted:#5D656D;
     --amber:#A8700A;
     --amber-bright:#C98A12;
     --alarm:#9C2B23;
-    --alarm-soft:#D98A82;
     --alarm-bg:#FBEFEE;
     --ready:#2F6B45;
+    --blue:#14568A;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
-
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;}
   html,body{margin:0;padding:0;}
-
   body{
     background:var(--paper);
     color:var(--ink);
@@ -45,2617 +43,370 @@
     font-size:16px;
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
   }
+  a{color:inherit;}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 clamp(16px,4vw,28px);}
 
-  .wrap{
-    max-width:920px;
-    margin:0 auto;
-    padding:0 clamp(14px,4vw,20px) 90px;
-  }
-
-  /* ---------- masthead ---------- */
-  .masthead{
+  /* ---------- hero ---------- */
+  .hero{
     background:var(--steel);
     color:#EDEFEA;
     border-bottom:3px solid var(--amber);
     padding-top:env(safe-area-inset-top);
+    position:relative;
+    overflow:hidden;
   }
-  .masthead .wrap{padding-top:24px;padding-bottom:22px;}
+  .hero::after{
+    /* faint panel grid, like a console face */
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:28px 28px;
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative;z-index:1;padding-top:44px;padding-bottom:40px;}
   .eyebrow{
     font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.18em;
+    font-size:11.5px;
+    letter-spacing:.2em;
     text-transform:uppercase;
     color:var(--amber-bright);
-    margin:0 0 10px;
+    margin:0 0 16px;
   }
-  .masthead h1{
-    font-size:clamp(23px,5vw,36px);
-    line-height:1.1;
-    letter-spacing:-.015em;
-    margin:0 0 10px;
-    font-weight:650;
+  .hero h1{
+    font-size:clamp(32px,6.4vw,58px);
+    line-height:1.02;
+    letter-spacing:-.025em;
+    font-weight:700;
+    margin:0 0 16px;
+    max-width:14ch;
   }
-  .masthead p.lede{
-    margin:0;
-    max-width:60ch;
+  .hero h1 em{font-style:normal;color:var(--amber-bright);}
+  .hero .lede{
+    font-size:clamp(16px,2.2vw,18.5px);
     color:#B9C0C7;
-    font-size:15px;
+    max-width:56ch;
+    margin:0 0 26px;
   }
-  .formref{
+  .meter{display:flex;gap:4px;max-width:420px;margin:0 0 10px;}
+  .meter span{height:10px;flex:1;background:#39424C;}
+  .meter span.on{background:var(--amber);}
+  .meter span.ok{background:#3F8A5A;}
+  .meter-label{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#8D969F;
+  }
+
+  /* ---------- worksheet cards ---------- */
+  .sheets{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin:-26px 0 0;
+    position:relative;
+    z-index:2;
+  }
+  .card{
+    display:flex;
+    flex-direction:column;
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-top:4px solid var(--steel);
+    padding:20px 20px 18px;
+    text-decoration:none;
+    color:var(--ink);
+    box-shadow:0 6px 18px rgba(21,24,28,.07);
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+    min-height:100%;
+  }
+  .card:hover,.card:focus-visible{
+    transform:translateY(-3px);
+    box-shadow:0 12px 28px rgba(21,24,28,.12);
+    border-top-color:var(--amber);
+    outline:none;
+  }
+  .card .tag{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:0 0 12px;
+  }
+  .card .grade{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:44px;
+    line-height:1;
+    letter-spacing:-.03em;
+    margin:0 0 10px;
+  }
+  .card .grade small{font-size:24px;color:var(--muted);letter-spacing:-.01em;}
+  .card h2{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:650;}
+  .card .rates{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--muted);
+    margin:0 0 14px;
+  }
+  .card .desc{font-size:14.5px;color:#3E464E;margin:0 0 16px;}
+  .card ul{margin:0 0 16px;padding:0;list-style:none;font-size:14px;color:#3E464E;}
+  .card ul li{padding:5px 0 5px 18px;position:relative;border-top:1px solid var(--rule-soft);}
+  .card ul li::before{
+    content:"";
+    position:absolute;left:2px;top:12px;
+    width:7px;height:7px;background:var(--amber);
+  }
+  .status{
+    margin-top:auto;
+    padding:11px 12px;
+    background:#F4F5F2;
+    border-left:3px solid var(--rule);
+    font-size:13.5px;
+    line-height:1.4;
+  }
+  .status .lbl{
+    display:block;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:2px;
+  }
+  .status.open{border-left-color:var(--ready);background:#F0F6F1;}
+  .status.soon{border-left-color:var(--amber-bright);background:#FDF8EC;}
+  .status.writing{border-left-color:var(--blue);background:#EEF4F9;}
+  .go{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:14px;
+    font-family:var(--mono);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--steel);
+  }
+  .go .arrow{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;
+    background:var(--steel);color:#fff;
+    font-size:16px;letter-spacing:0;
+    transition:background .16s ease, transform .16s ease;
+  }
+  .card:hover .arrow,.card:focus-visible .arrow{background:var(--amber);transform:translateX(3px);}
+
+  /* ---------- how it works ---------- */
+  .section-title{
     font-family:var(--mono);
     font-size:11px;
-    letter-spacing:.05em;
-    color:#8D969F;
-    margin:14px 0 0;
-    border-top:1px solid #3A424B;
-    padding-top:12px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin:52px 0 16px;
+    padding-bottom:9px;
+    border-bottom:1px solid var(--rule);
   }
-  .helpjump{
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--rule);background:var(--card);}
+  .step{padding:18px 18px 20px;border-right:1px solid var(--rule-soft);}
+  .step:last-child{border-right:none;}
+  .step .n{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:13px;
+    color:var(--amber);
+    margin-bottom:8px;
     display:block;
-    margin-top:14px;
-    background:#2E353D;
-    border:1px solid #414A54;
-    border-left:3px solid var(--amber);
-    padding:11px 14px;
-    color:#DDE1E5;
-    font-size:14px;
-    text-decoration:none;
   }
-  .helpjump:hover,.helpjump:focus{background:#353D46;color:#fff;}
-  .helpjump strong{color:var(--amber-bright);font-weight:650;}
+  .step h3{font-size:16px;margin:0 0 6px;font-weight:650;}
+  .step p{margin:0;font-size:14px;color:#3E464E;}
 
-  /* ---------- opsec ---------- */
+  /* ---------- rules ---------- */
+  .rules{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px;}
   .opsec{
     background:var(--alarm-bg);
     border:1px solid #E3BEBA;
     border-left:5px solid var(--alarm);
-    padding:18px;
-    margin:24px 0 26px;
-    border-radius:2px;
+    padding:18px 20px;
   }
-  .opsec h2{
-    font-family:var(--mono);
-    font-size:12px;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:var(--alarm);
-    margin:0 0 10px;
-  }
-  .opsec ul{margin:0 0 14px;padding-left:20px;font-size:14.5px;}
-  .opsec li{margin-bottom:6px;}
-  .ack{
-    display:flex;
-    gap:12px;
-    align-items:flex-start;
-    background:#fff;
-    border:1px solid #E3BEBA;
-    padding:14px;
-    font-size:15px;
-    font-weight:550;
-    cursor:pointer;
-    min-height:48px;
-  }
-  .ack input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--alarm);flex:none;}
-
-  /* ---------- readiness gauge ---------- */
-  .gauge{
-    position:sticky;
-    top:0;
-    z-index:20;
-    background:var(--card);
-    border:1px solid var(--rule);
-    padding:12px 16px;
-    margin-bottom:26px;
-    display:flex;
-    align-items:center;
-    gap:14px;
-    flex-wrap:wrap;
-    box-shadow:0 2px 8px rgba(0,0,0,.05);
-  }
-  .gauge-label{
-    font-family:var(--mono);
-    font-size:10px;
-    letter-spacing:.13em;
-    text-transform:uppercase;
-    color:#6C747C;
-    flex:none;
-  }
-  .segments{display:flex;gap:3px;flex:1;min-width:140px;}
-  .seg{height:12px;flex:1;background:var(--rule-soft);transition:background .18s ease;}
-  .seg.on{background:var(--amber);}
-  .seg.on.strong{background:var(--ready);}
-  .gauge-state{
-    font-family:var(--mono);
-    font-size:12px;
-    letter-spacing:.09em;
-    text-transform:uppercase;
-    font-weight:700;
-    flex:none;
-  }
-  .autosave{
-    font-family:var(--mono);
-    font-size:10px;
-    letter-spacing:.09em;
-    text-transform:uppercase;
-    color:var(--ready);
-    flex:none;
-  }
-  .autosave.off{color:#9AA1A8;}
-  .gauge-note{
-    font-size:13px;
-    color:#5D656D;
-    flex-basis:100%;
-    margin:0;
-  }
-
-  /* ---------- sections ---------- */
-  section.block{
-    background:var(--card);
-    border:1px solid var(--rule);
-    margin-bottom:18px;
-  }
-  .block-head{
-    display:flex;
-    align-items:baseline;
-    gap:12px;
-    padding:15px 18px;
-    border-bottom:1px solid var(--rule-soft);
-    background:#FAFAF8;
-    flex-wrap:wrap;
-  }
-  .idx{
-    font-family:var(--mono);
-    font-size:12px;
-    color:var(--amber);
-    font-weight:700;
-    flex:none;
-  }
-  .block-head h3{margin:0;font-size:15.5px;font-weight:650;}
-  .block-head .hint{
-    font-size:13px;
-    color:#6C747C;
-    margin-left:auto;
-    text-align:right;
-  }
-  .block-body{padding:18px;}
-
-  .field{margin-bottom:18px;}
-  .field:last-child{margin-bottom:0;}
-  .field label{
-    display:block;
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.08em;
-    text-transform:uppercase;
-    color:#4A525A;
-    margin-bottom:7px;
-  }
-  .field .sub{
-    display:block;
-    font-family:var(--sans);
-    font-size:13px;
-    letter-spacing:0;
-    text-transform:none;
-    color:#7A828A;
-    margin-top:4px;
-  }
-  .req-star{color:var(--alarm);font-weight:700;margin-left:2px;}
-
-  input[type=text], input[type=date], textarea, select{
-    width:100%;
-    font-family:var(--mono);
-    font-size:16px;
-    color:var(--ink);
-    background:#FCFCFA;
-    border:1px solid var(--rule);
-    border-radius:2px;
-    padding:11px;
-    line-height:1.45;
-    -webkit-appearance:none;
-    appearance:none;
-  }
-  select{
-    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%234A525A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;
-    background-position:right 12px center;
-    padding-right:34px;
-  }
-  textarea{resize:vertical;min-height:76px;}
-
-  /* WebKit sizes date inputs to their content, so they come out narrower
-     than the text fields beside them unless forced. */
-  input[type=date]{
-    display:block;
-    width:100%;
-    min-width:0;
-    max-width:100%;
-    min-height:46px;
-    text-align:left;
-  }
-  input[type=date]::-webkit-date-and-time-value{ text-align:left; width:100%; }
-  input[type=date]::-webkit-datetime-edit{ padding:0; }
-  input[type=date]::-webkit-calendar-picker-indicator{ margin-left:auto; opacity:.55; }
-  input[type=text]:focus, input[type=date]:focus, textarea:focus, select:focus{
-    outline:2px solid var(--amber);
-    outline-offset:-1px;
-    background:#fff;
-  }
-
-  .field.needs input[type=text],
-  .field.needs input[type=date],
-  .field.needs textarea,
-  .field.needs select{
-    border-color:var(--alarm-soft);
-    border-left:4px solid var(--alarm);
-    background:#FEF8F7;
-  }
-  .field.needs label{color:var(--alarm);}
-  .field.filled-req input[type=text],
-  .field.filled-req input[type=date],
-  .field.filled-req textarea,
-  .field.filled-req select{
-    border-left:4px solid var(--ready);
-  }
-
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-  .num-flag{
-    display:inline-block;
-    font-family:var(--mono);
-    font-size:9.5px;
-    letter-spacing:.07em;
-    color:var(--amber);
-    border:1px solid #E3D2AC;
-    background:#FDF8EC;
-    padding:1px 5px;
-    margin-left:6px;
-    vertical-align:1px;
-    white-space:nowrap;
-  }
-  .callout{
-    background:#FDF8EC;
-    border-left:3px solid var(--amber);
-    padding:11px 13px;
-    font-size:13.5px;
-    color:#5A5138;
-    margin:0 0 18px;
-  }
-  .hidden{display:none !important;}
-
-  .period-banner{
-    background:#E7F0F8;
-    border:1px solid #B9D2E6;
-    border-left:5px solid #14568A;
-    color:#0F4670;
-    font-size:15px;
-    font-weight:700;
-    line-height:1.45;
-    padding:13px 15px;
-    margin:0 0 18px;
-    border-radius:2px;
-  }
-  .period-banner .dates{color:#8A2C20;}
-
-  .calc-flag{
-    display:inline-block;
-    font-family:var(--mono);
-    font-size:9.5px;
-    letter-spacing:.07em;
-    color:#3E6B4D;
-    border:1px solid #BFD7C6;
-    background:#F0F6F1;
-    padding:1px 5px;
-    margin-left:6px;
-    vertical-align:1px;
-  }
-  input[data-calc]{
-    background:#F1F3F0;
-    color:#3E464E;
-    font-weight:700;
-    cursor:default;
-  }
-
-  .coll-row{
-    display:grid;
-    grid-template-columns:1fr 2fr auto;
-    gap:10px;
-    margin-bottom:12px;
-    align-items:start;
-  }
-  .btn-x{
-    font-family:var(--mono);
-    font-size:12px;
-    background:none;
-    border:1px solid var(--rule);
-    color:#8A9098;
-    cursor:pointer;
-    padding:12px 14px;
-    border-radius:2px;
-    min-height:46px;
-  }
-  .btn-x:hover{border-color:var(--alarm);color:var(--alarm);}
-
-  /* ---------- buttons ---------- */
-  .btn{
-    font-family:var(--mono);
-    font-size:12px;
-    letter-spacing:.09em;
-    text-transform:uppercase;
-    font-weight:700;
-    padding:14px 18px;
-    border-radius:2px;
-    border:1px solid var(--steel);
-    background:var(--steel);
-    color:#fff;
-    cursor:pointer;
-    min-height:48px;
-  }
-  .btn:hover{background:var(--steel-2);}
-  .btn.ghost{background:transparent;color:var(--steel);border-color:var(--rule);}
-  .btn.ghost:hover{background:#EFEFEC;border-color:var(--steel-2);}
-  .btn.primary{background:var(--amber);border-color:var(--amber);}
-  .btn.primary:hover{background:var(--amber-bright);}
-  .btn:disabled{opacity:.4;cursor:not-allowed;}
-  .btn.small{padding:10px 14px;font-size:11px;min-height:42px;}
-
-  .actions{
-    margin:26px 0 10px;
-    padding:18px;
-    background:var(--card);
-    border:1px solid var(--rule);
-  }
-  .actions .row{display:flex;gap:10px;flex-wrap:wrap;}
-  .actions .row .spacer{flex:1;}
-  .blockers{
-    background:var(--alarm-bg);
-    border:1px solid #E3BEBA;
-    border-left:4px solid var(--alarm);
-    padding:12px 14px;
-    margin-bottom:16px;
-    font-size:14px;
-  }
-  .blockers strong{
-    display:block;
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    color:var(--alarm);
-    margin-bottom:6px;
-  }
-  .blockers ul{margin:0;padding-left:20px;}
-  .blockers li{margin-bottom:3px;}
-  .blockers.clear{
-    background:#F0F6F1;
-    border-color:#BFD7C6;
-    border-left-color:var(--ready);
-  }
-  .blockers.clear strong{color:var(--ready);}
-
-  .action-hint{
-    margin:14px 0 0;
-    font-size:13.5px;
-    color:#5D656D;
-    line-height:1.45;
-  }
-  .email-steps{
-    display:none;
-    margin-top:14px;
-    background:#E7F0F8;
-    border:1px solid #B9D2E6;
-    border-left:5px solid #14568A;
-    padding:14px 16px;
-    border-radius:2px;
-  }
-  .email-steps.show{display:block;}
-  .email-steps h4{
-    margin:0 0 8px;
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    color:#0F4670;
-  }
-  .email-steps ol{margin:0;padding-left:20px;font-size:14.5px;color:#123B5C;line-height:1.5;}
-  .email-steps li{margin-bottom:5px;}
-  .email-steps li:last-child{margin-bottom:0;}
-  .email-steps .steps-actions{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-top:14px;
-  }
-  .email-steps code{
-    font-family:var(--mono);
-    font-size:12.5px;
-    background:#fff;
-    border:1px solid #C6DAEA;
-    padding:1px 5px;
-    word-break:break-all;
-  }
-
-  /* ---------- output ---------- */
-  #output{margin-top:22px;display:none;}
-  #output.show{display:block;}
-  .out-head{
-    background:var(--steel);
-    color:#fff;
-    padding:13px 16px;
-    display:flex;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-  .out-head strong{font-size:14px;font-weight:650;}
-  .out-head .spacer{flex:1;}
-  #prompt-text{
-    width:100%;
-    min-height:320px;
-    font-family:var(--mono);
-    font-size:12.5px;
-    line-height:1.55;
-    border:1px solid var(--rule);
-    border-top:none;
-    padding:14px;
-    background:#fff;
-    border-radius:0;
-  }
-  .copied{
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.09em;
-    color:#8BE0A8;
-    text-transform:uppercase;
-  }
-
-  /* ---------- reference ---------- */
-  details.ref{
-    background:var(--card);
-    border:1px solid var(--rule);
-    margin-bottom:12px;
-  }
-  details.ref summary{
-    padding:16px 18px;
-    cursor:pointer;
+  .opsec h3,.never h3{
     font-family:var(--mono);
     font-size:11.5px;
-    letter-spacing:.1em;
+    letter-spacing:.14em;
     text-transform:uppercase;
-    font-weight:700;
-    color:var(--steel);
-    list-style:none;
-    min-height:48px;
+    margin:0 0 10px;
   }
-  details.ref summary::-webkit-details-marker{display:none;}
-  details.ref summary::before{content:"+ ";color:var(--amber);}
-  details.ref[open] summary::before{content:"\2013 ";}
-  details.ref .ref-body{padding:0 18px 20px;font-size:14.5px;}
-  details.ref code{
-    display:block;
-    font-family:var(--mono);
-    font-size:12px;
-    background:#F4F4F1;
-    border-left:3px solid var(--rule);
-    padding:9px 11px;
-    margin:8px 0;
-    white-space:pre-wrap;
-    word-break:break-word;
-  }
-  details.ref p.q{
-    font-style:italic;
-    color:#3E464E;
-    border-left:3px solid var(--amber);
-    padding-left:12px;
-    margin:6px 0 14px;
-  }
-  .verbs{font-family:var(--mono);font-size:12.5px;line-height:2;color:#3E464E;}
+  .opsec h3{color:var(--alarm);}
+  .opsec p{margin:0 0 8px;font-size:14.5px;}
+  .opsec p:last-child{margin:0;}
+  .never{background:var(--card);border:1px solid var(--rule);padding:18px 20px;}
+  .never h3{color:var(--steel);}
+  .never ul{margin:0;padding-left:18px;font-size:14.5px;color:#3E464E;}
+  .never li{margin-bottom:6px;}
 
-  h2.sec-title{
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.15em;
-    text-transform:uppercase;
-    color:#6C747C;
-    margin:36px 0 14px;
-    padding-bottom:8px;
-    border-bottom:1px solid var(--rule);
-    scroll-margin-top:90px;
-  }
-
-  footer.note{
-    margin-top:30px;
-    font-size:13.5px;
-    color:#6C747C;
+  footer{
+    margin:44px 0 0;
+    padding:20px 0 calc(28px + env(safe-area-inset-bottom));
     border-top:1px solid var(--rule);
-    padding-top:16px;
-  }
-
-  /* ---------- print ---------- */
-  #printview{display:none;}
-
-  @media print{
-    /* WebKit discards printed content past the first page when an ancestor
-       clips overflow. body has overflow-x:hidden for mobile, so it must be
-       released here or Safari silently drops later pages. */
-    html,body{
-      background:#fff !important;
-      overflow:visible !important;
-      height:auto !important;
-      max-height:none !important;
-    }
-    #printview,#printview *{overflow:visible !important;}
-    .masthead,.opsec,.gauge,.actions,#output,.ref,h2.sec-title,footer.note,.no-print,.callout{display:none !important;}
-    section.block{display:none !important;}
-    .wrap{padding:0 !important;max-width:none !important;}
-    #printview{display:block !important;}
-    @page{size:letter;margin:0.5in;}
-  }
-
-  /* measuring pass: rendered offscreen at true print width */
-  #printview.measuring{
-    display:block;
-    position:absolute;
-    left:-20000px;
-    top:0;
-    width:7.5in;
-  }
-
-  /* Pages are built and broken in JS, not by the browser, so every
-     engine gets the same result and nothing can be clipped. */
-  #printview .pv-page{
-    page-break-after:always;
-    break-after:page;
-    page-break-inside:auto;
-  }
-  #printview .pv-page:last-child{
-    page-break-after:auto;
-    break-after:auto;
-  }
-
-  #printview .pv-head{
-    border-bottom:1.5pt solid #000;
-    padding-bottom:4pt;
-    margin-bottom:6pt;
-  }
-  #printview .pv-head .rh-name{
-    font-family:var(--sans);
-    font-size:12pt;
-    font-weight:700;
-    letter-spacing:-.01em;
-    display:block;
-    line-height:1.2;
-  }
-  #printview .pv-head .rh-meta{
-    font-family:var(--mono);
-    font-size:6.6pt;
-    letter-spacing:.05em;
-    text-transform:uppercase;
-    color:#444;
-    display:block;
-    margin-top:1.5pt;
-  }
-
-  #printview .pv-sec{
-    font-family:var(--mono);
-    font-size:7pt;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    font-weight:700;
-    background:#E9E9E6;
-    padding:2pt 4pt;
-    border-left:2.5pt solid #000;
-    margin:4.5pt 0 1pt;
-    -webkit-print-color-adjust:exact;
-    print-color-adjust:exact;
-  }
-  #printview .pv-sec.first{margin-top:0;}
-
-  #printview .pv-row{
+    font-size:13.5px;
+    color:var(--muted);
     display:flex;
-    gap:12pt;
-    align-items:flex-start;
+    gap:12px 24px;
+    flex-wrap:wrap;
+    justify-content:space-between;
   }
-  #printview .pv-item{
-    flex:1 1 0;
-    min-width:0;
-    padding-top:2pt;
-  }
-  #printview .pv-item.wide{flex-basis:100%;}
-  #printview .pv-label{
-    font-family:var(--mono);
-    font-size:6.1pt;
-    letter-spacing:.03em;
-    text-transform:uppercase;
-    color:#333;
-    line-height:1.2;
-  }
-  #printview .pv-label .r{font-weight:700;color:#000;}
-  #printview .pv-val{
-    font-size:8.2pt;
-    line-height:1.24;
-    padding:0.5pt 0 1pt;
-    border-bottom:0.5pt solid #999;
-    white-space:pre-wrap;
-    overflow-wrap:break-word;
-    min-height:9pt;
-  }
-  #printview .pv-val.blank{border-bottom:0.5pt dotted #888;min-height:20pt;}
+  footer a{color:var(--steel);font-weight:600;}
 
-  #printview .pv-foot{
-    border-top:0.75pt solid #000;
-    margin-top:5pt;
-    padding-top:2.5pt;
-    font-size:6.3pt;
-    color:#444;
-    font-family:var(--mono);
-    line-height:1.35;
-    display:flex;
-    gap:10pt;
+  @media (max-width:880px){
+    .sheets{grid-template-columns:1fr;margin-top:-20px;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .step:nth-child(2){border-right:none;}
+    .step:nth-child(-n+2){border-bottom:1px solid var(--rule-soft);}
+    .rules{grid-template-columns:1fr;}
   }
-  #printview .pv-foot .who{font-weight:700;color:#000;white-space:nowrap;}
-  #printview .pv-foot .pg{margin-left:auto;white-space:nowrap;}
-
-  @media (max-width:660px){
-    .grid2{grid-template-columns:1fr;}
-    .coll-row{grid-template-columns:1fr;}
-    .block-head .hint{display:none;}
-    .gauge{padding:10px 12px;gap:10px;}
-    .gauge-label{flex-basis:100%;}
-    .actions .row .btn{flex:1 1 100%;}
-    .actions .row .spacer{display:none;}
+  @media (max-width:520px){
+    .steps{grid-template-columns:1fr;}
+    .step{border-right:none;border-bottom:1px solid var(--rule-soft);}
+    .step:last-child{border-bottom:none;}
+    .hero .wrap{padding-top:34px;padding-bottom:38px;}
   }
   @media (prefers-reduced-motion:reduce){
-    *{transition:none !important;scroll-behavior:auto !important;}
+    *{transition:none !important;}
   }
 </style>
 </head>
 <body>
 
-<header class="masthead">
+<header class="hero">
   <div class="wrap">
-    <p class="eyebrow">Interactive Training Group</p>
-    <h1>E-6 Brag Sheet &amp; Eval Prompt Builder</h1>
-    <p class="lede">Fill this out with real numbers, then generate a prompt you can hand to an AI chat to draft your Block 43 narrative. Print the blank or completed sheet at any time.</p>
-    <a class="helpjump" href="#reference"><strong>Stuck on wording?</strong> Bullet examples, a verb bank, follow-up prompts, and common mistakes are at the bottom of this page.</a>
-    <p class="formref">NAVPERS 1616/26 (Rev 05-2025) &nbsp;&middot;&nbsp; Block 43 Comments on Performance &nbsp;&middot;&nbsp; MMN1 / EMN1 / ETN1</p>
+    <p class="eyebrow">Interactive Training Group &middot; Eval Toolkit</p>
+    <h1>From brag sheet to <em>Block&nbsp;43.</em></h1>
+    <p class="lede">Write down what you did, hand the prompt to any AI chat, and check its write-up against your own numbers before it goes on the eval. Built for nuclear-trained E-5s and E-6s.</p>
+    <div class="meter" aria-hidden="true">
+      <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span>
+      <span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="ok"></span>
+      <span class="ok"></span><span class="ok"></span><span></span><span></span>
+    </div>
+    <div class="meter-label">Pick your worksheet</div>
   </div>
 </header>
 
-<div class="wrap">
+<main class="wrap">
 
-  <div class="opsec">
-    <h2>Before you type anything</h2>
-    <ul>
-      <li><strong>Nothing classified, NNPI, or CUI.</strong> No plant parameters, no design data, no casualty response procedures, no operational schedules.</li>
-      <li><strong>Keep technical detail generic.</strong> "Propulsion plant trainer," "casualty control drill set," "watch station qualification." Don't describe what the drill actually was.</li>
-      <li><strong>Counts are fine.</strong> Students trained, boards conducted, quals signed, hours delivered. Plant <em>conditions</em> are not.</li>
-      <li><strong>Use your own device.</strong> Then hand-type the finished narrative into NAVFIT98A.</li>
-      <li>If you can't describe something without crossing a line, write that bullet yourself.</li>
-    </ul>
-    <label class="ack">
-      <input type="checkbox" id="ack">
-      <span>I understand what does not go into a commercial AI chat.</span>
-    </label>
-  </div>
+  <div class="sheets">
+    <a class="card" href="e6.html">
+      <p class="tag">Periodic &middot; ends 15 Nov</p>
+      <p class="grade">E-6</p>
+      <h2>First Class periodic eval</h2>
+      <p class="rates">MMN1 &middot; EMN1 &middot; ETN1</p>
+      <p class="desc">Leadership-first write-up that closes toward Chief, gated on EWS.</p>
+      <div class="status" id="st-e6"><span class="lbl">Current period</span><span class="txt">&nbsp;</span></div>
+      <span class="go">Open worksheet <span class="arrow">&rarr;</span></span>
+    </a>
 
-  <div class="gauge">
-    <span class="gauge-label">Brag sheet readiness</span>
-    <div class="segments" id="segments"></div>
-    <span class="gauge-state" id="gauge-state">Empty</span>
-    <span class="autosave" id="autosave"></span>
-    <p class="gauge-note" id="gauge-note">A thin sheet produces a generic eval. Fields marked <span class="num-flag">needs a number</span> carry the most weight.</p>
-  </div>
+    <a class="card" href="e5.html">
+      <p class="tag">Periodic &middot; ends 15 Mar</p>
+      <p class="grade">E-5</p>
+      <h2>Second Class periodic eval</h2>
+      <p class="rates">MMN2 &middot; EMN2 &middot; ETN2</p>
+      <p class="desc">Deckplate leadership and qualification progress, closing toward First Class. Built for LPOs and assistant LPOs too.</p>
+      <div class="status" id="st-e5"><span class="lbl">Current period</span><span class="txt">&nbsp;</span></div>
+      <span class="go">Open worksheet <span class="arrow">&rarr;</span></span>
+    </a>
 
-  <p class="callout">Fields with a red bar and <span class="req-star">*</span> are required to generate the prompt. Everything else is optional &mdash; skip anything that doesn't apply to you.</p>
-
-  <h2 class="sec-title">Worksheet</h2>
-
-  <!-- 01 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">01</span>
-      <h3>Identification</h3>
-      <span class="hint">Who you are and what you do here</span>
-    </div>
-    <div class="block-body">
-      <div class="grid2">
-        <div class="field">
-          <label for="f_rate">Rate<span class="req-star">*</span></label>
-          <select id="f_rate" data-field data-req data-section="Identification" data-label="Rate">
-            <option value="">Select your rate</option>
-            <option value="MMN1">MMN1 &mdash; Machinist's Mate (Nuclear)</option>
-            <option value="EMN1">EMN1 &mdash; Electrician's Mate (Nuclear)</option>
-            <option value="ETN1">ETN1 &mdash; Electronics Technician (Nuclear)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f_name">Last name</label>
-          <input type="text" id="f_name" data-field data-section="Identification" data-label="Last name" placeholder="Optional" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f_billet">Primary billet or title<span class="req-star">*</span></label>
-        <input type="text" id="f_billet" data-field data-req data-section="Identification" data-label="Primary billet" placeholder="e.g., Staff Instructor / Watch Section Leader" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="f_next">What you're ready for next
-          <span class="sub">Feeds the closing line. LPO, instructor duty, a specific billet.</span>
-        </label>
-        <input type="text" id="f_next" data-field data-section="Identification" data-label="Ready for next" autocomplete="off">
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="f_lasteval">Date of last evaluation
-            <span class="sub">Defaulted to the normal E-6 period start. If you had a transfer eval or any other eval after that date, change this to the ending date of that evaluation.</span>
-          </label>
-          <input type="date" id="f_lasteval" value="2025-11-15" data-field data-section="Identification" data-label="Date of last evaluation">
-        </div>
-        <div class="field">
-          <label for="f_endeval">End of evaluation period</label>
-          <input type="date" id="f_endeval" value="2026-11-15" data-field data-section="Identification" data-label="End of evaluation period">
-        </div>
-      </div>
-
-      <p class="period-banner" id="period-banner"></p>
-
-      <div class="grid2">
-        <div class="field">
-          <label for="f_reported">Date reported to command</label>
-          <input type="date" id="f_reported" data-field data-section="Identification" data-label="Date reported to command">
-        </div>
-        <div class="field">
-          <label for="f_gained">Date gained to ITG
-            <span class="sub">Later than the date you reported? The time before it belongs in section 08.</span>
-          </label>
-          <input type="date" id="f_gained" data-field data-section="Identification" data-label="Date gained to ITG">
-        </div>
-      </div>
-
-      <div class="grid2">
-        <div class="field">
-          <label for="f_moscmd">Months at command <span class="calc-flag">calculated</span></label>
-          <input type="text" id="f_moscmd" data-field data-calc readonly tabindex="-1" data-section="Identification" data-label="Months at command" placeholder="Enter the date you reported">
-        </div>
-        <div class="field">
-          <label for="f_mositg">Months at ITG <span class="calc-flag">calculated</span></label>
-          <input type="text" id="f_mositg" data-field data-calc readonly tabindex="-1" data-section="Identification" data-label="Months at ITG" placeholder="Enter the date you were gained">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">02</span>
-      <h3>Watchstanding &amp; qualifications</h3>
-      <span class="hint">Trainer availability you generated</span>
-    </div>
-    <div class="block-body">
-      <div class="field">
-        <label for="f_quals">Watch stations qualified<span class="req-star">*</span></label>
-        <input type="text" id="f_quals" data-field data-req data-section="Watchstanding" data-label="Watch stations qualified" placeholder="List them" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="f_ews">Engineering Watch Supervisor qualified?<span class="req-star">*</span>
-          <span class="sub">EWS qualification drives whether the narrative closes with a Chief Petty Officer recommendation.</span>
-        </label>
-        <select id="f_ews" data-field data-req data-section="Watchstanding" data-label="EWS qualified">
-          <option value="">Select one</option>
-          <option value="Yes">Yes &mdash; EWS qualified</option>
-          <option value="In progress">In progress / in the pipeline</option>
-          <option value="No">No</option>
-        </select>
-      </div>
-      <div class="field hidden" id="cpo-wrap">
-        <label for="f_cpo">Strength of the closing recommendation
-          <span class="sub">Boards read these as a ladder. Pick the rung your chain of command actually supports &mdash; overreaching is more damaging than a plain recommendation.</span>
-        </label>
-        <select id="f_cpo" data-field data-section="Watchstanding" data-label="Closing recommendation strength">
-          <option value="strongest">Strongest &mdash; "highly recommended for Chief Petty Officer"</option>
-          <option value="standard">Standard &mdash; "has my recommendation for Chief Petty Officer"</option>
-          <option value="measured">Measured &mdash; "recommended for Chief Petty Officer"</option>
-          <option value="">No CPO statement &mdash; close on readiness instead</option>
-        </select>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="f_stood">Stations stood this period <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_stood" data-field data-num data-section="Watchstanding" data-label="Stations stood this period" placeholder="Station and number of watches" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_watchct">Total watches stood <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_watchct" data-field data-num data-section="Watchstanding" data-label="Total watches stood" placeholder="e.g., 62" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f_newqual">New qualifications earned this period
-          <span class="sub">Note how far ahead of the pipeline, if it applies.</span>
-        </label>
-        <textarea id="f_newqual" data-field data-section="Watchstanding" data-label="New qualifications earned"></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- 03 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">03</span>
-      <h3>Leadership &amp; mentoring</h3>
-      <span class="hint">This becomes your first bullet</span>
-    </div>
-    <div class="block-body">
-      <p class="callout">The narrative opens on leadership, so this section carries more weight than anything else on the sheet. Be specific about who you developed and what happened to them.</p>
-      <div class="field">
-        <label for="f_lead">Your strongest leadership or mentoring accomplishment<span class="req-star">*</span>
-          <span class="sub">Who did you lead or develop, how many, and what was the outcome?</span>
-        </label>
-        <textarea id="f_lead" data-field data-req data-section="Leadership and mentoring" data-label="Lead leadership/mentoring accomplishment"></textarea>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="f_qualified">Personnel you qualified or signed off <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_qualified" data-field data-num data-section="Leadership and mentoring" data-label="Personnel qualified or signed off" placeholder="Count and what" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_mentored">Personnel mentored <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_mentored" data-field data-num data-section="Leadership and mentoring" data-label="Personnel mentored" placeholder="e.g., 6" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f_results">What happened to your people
-          <span class="sub">Advancements, qualifications completed, SOQ/SOY, awards.</span>
-        </label>
-        <textarea id="f_results" data-field data-section="Leadership and mentoring" data-label="Results among your people"></textarea>
-      </div>
-      <div class="field">
-        <label for="f_climate">Climate, EO, or command culture contributions
-          <span class="sub">Often the weakest trait on a technical sailor's eval. Don't skip it.</span>
-        </label>
-        <textarea id="f_climate" data-field data-section="Leadership and mentoring" data-label="Climate / EO contributions"></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">04</span>
-      <h3>Technical knowledge &amp; expertise</h3>
-      <span class="hint">Professional Knowledge trait</span>
-    </div>
-    <div class="block-body">
-      <div class="field">
-        <label for="f_sme">Systems or subject areas you're the go-to for<span class="req-star">*</span>
-          <span class="sub">Keep it generic &mdash; system category, not design detail.</span>
-        </label>
-        <textarea id="f_sme" data-field data-req data-section="Technical knowledge" data-label="Subject matter expertise"></textarea>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="f_lok">Level-of-knowledge or exam scores <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_lok" data-field data-num data-section="Technical knowledge" data-label="Level-of-knowledge / exam scores" placeholder="Your scores, or the average you beat" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_tshoot">Troubleshooting or casualty response contributions <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_tshoot" data-field data-num data-section="Technical knowledge" data-label="Troubleshooting / casualty response" placeholder="Counts and outcomes only" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f_procs">Procedure, publication, or reference expertise
-          <span class="sub">Procedures you wrote, revised, corrected, or are the recognized authority on.</span>
-        </label>
-        <textarea id="f_procs" data-field data-section="Technical knowledge" data-label="Procedure / publication expertise"></textarea>
-      </div>
-      <div class="field">
-        <label for="f_teach">Technical knowledge you passed on
-          <span class="sub">Knowledge gaps you found and closed for others.</span>
-        </label>
-        <textarea id="f_teach" data-field data-section="Technical knowledge" data-label="Technical knowledge transferred"></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">05</span>
-      <h3>Training delivery</h3>
-      <span class="hint">The bulk of the site's events</span>
-    </div>
-    <div class="block-body">
-      <div class="grid2">
-        <div class="field">
-          <label for="f_events">Events instructed or led <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_events" data-field data-num data-reqgroup="throughput" data-section="Training delivery" data-label="Events instructed or led" placeholder="Type and count" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_students">Personnel trained <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_students" data-field data-num data-reqgroup="throughput" data-section="Training delivery" data-label="Personnel trained" placeholder="e.g., 148" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_hours">Hours of instruction delivered <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_hours" data-field data-num data-section="Training delivery" data-label="Hours of instruction delivered" placeholder="e.g., 210" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_lessons">Lesson plans written or revised <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_lessons" data-field data-num data-section="Training delivery" data-label="Lesson plans written or revised" placeholder="e.g., 9" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f_scenarios">Drill sets or scenarios developed and executed
-          <span class="sub">Counts, not content.</span>
-        </label>
-        <textarea id="f_scenarios" data-field data-section="Training delivery" data-label="Drill sets or scenarios"></textarea>
-      </div>
-      <div class="field">
-        <label for="f_rates">Pass rates, exam averages, throughput <span class="num-flag">needs a number</span>
-          <span class="sub">The most persuasive thing you can put on this sheet.</span>
-        </label>
-        <textarea id="f_rates" data-field data-num data-section="Training delivery" data-label="Pass rates / exam averages / throughput"></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- 06 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">06</span>
-      <h3>OCTG support</h3>
-      <span class="hint">Oral checkouts and boards</span>
-    </div>
-    <div class="block-body">
-      <div class="grid2">
-        <div class="field">
-          <label for="f_orals">Oral checkouts conducted <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_orals" data-field data-num data-reqgroup="throughput" data-section="OCTG support" data-label="Oral checkouts conducted" placeholder="e.g., 74" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_newstu">Newly reported students processed <span class="num-flag">needs a number</span></label>
-          <input type="text" id="f_newstu" data-field data-num data-section="OCTG support" data-label="Newly reported students processed" placeholder="e.g., 31" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f_boardres">Board results worth citing
-          <span class="sub">First-attempt pass rate, gaps identified, time returned to the crews.</span>
-        </label>
-        <textarea id="f_boardres" data-field data-section="OCTG support" data-label="Board results"></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- 07 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">07</span>
-      <h3>Programs, inspections, process</h3>
-      <span class="hint">What you own and what it scored</span>
-    </div>
-    <div class="block-body">
-      <div class="field">
-        <label for="f_programs">Programs you own</label>
-        <input type="text" id="f_programs" data-field data-section="Programs and process" data-label="Programs owned" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="f_audit">Inspection or audit results, discrepancies found and corrected <span class="num-flag">needs a number</span></label>
-        <textarea id="f_audit" data-field data-num data-section="Programs and process" data-label="Inspection / audit results"></textarea>
-      </div>
-      <div class="field">
-        <label for="f_improve">Process improvements and what they saved <span class="num-flag">needs a number</span>
-          <span class="sub">Man-hours, rework, dollars, days off a schedule.</span>
-        </label>
-        <textarea id="f_improve" data-field data-num data-section="Programs and process" data-label="Process improvements and savings"></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- 08 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">08</span>
-      <h3>Earlier in the reporting period</h3>
-      <span class="hint">Only if you transferred in mid-cycle</span>
-    </div>
-    <div class="block-body">
-      <p class="callout">Skip this whole section if you were at ITG the entire period. If you came from another division partway through, that work still belongs on this eval &mdash; and it's the part people most often leave off.</p>
-      <div class="grid2">
-        <div class="field">
-          <label for="f_prevdiv">Previous division or command</label>
-          <input type="text" id="f_prevdiv" data-field data-section="Earlier in the period" data-label="Previous division or command" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="f_prevtime">How much of the period you were there</label>
-          <input type="text" id="f_prevtime" data-field data-section="Earlier in the period" data-label="Portion of period in previous division" placeholder="e.g., first 5 months" autocomplete="off">
-        </div>
-      </div>
-      <div class="field">
-        <label for="f_prevrole">Billet or role you held there</label>
-        <input type="text" id="f_prevrole" data-field data-section="Earlier in the period" data-label="Previous billet or role" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="f_prevwork">What you accomplished there <span class="num-flag">needs a number</span>
-          <span class="sub">Same rules: action, scope, result. Numbers wherever you have them.</span>
-        </label>
-        <textarea id="f_prevwork" data-field data-num data-section="Earlier in the period" data-label="Accomplishments in previous division"></textarea>
-      </div>
-    </div>
-  </section>
-
-  <!-- 09 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">09</span>
-      <h3>Collateral duties</h3>
-      <span class="hint">Add a row for each</span>
-    </div>
-    <div class="block-body">
-      <div id="coll-list"></div>
-      <button type="button" class="btn ghost small" id="add-coll">+ Add a duty</button>
-    </div>
-  </section>
-
-  <!-- 10 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">10</span>
-      <h3>Education &amp; command involvement</h3>
-      <span class="hint">Supports bearing and initiative</span>
-    </div>
-    <div class="block-body">
-      <div class="field">
-        <label for="f_edu">Courses, credits, certifications, NEC earned</label>
-        <textarea id="f_edu" data-field data-section="Education and involvement" data-label="Education / certifications"></textarea>
-      </div>
-      <div class="field">
-        <label for="f_comm">FCPOA, volunteer hours, events coordinated <span class="num-flag">needs a number</span></label>
-        <textarea id="f_comm" data-field data-num data-section="Education and involvement" data-label="Community and command involvement"></textarea>
-      </div>
-      <div class="field">
-        <label for="f_pfa">Most recent PFA
-          <span class="sub">Not used in the narrative &mdash; noted here so it's on the sheet when you sit down with your chain.</span>
-        </label>
-        <input type="text" id="f_pfa" data-field data-section="Education and involvement" data-label="Most recent PFA" autocomplete="off">
-      </div>
-    </div>
-  </section>
-
-  <!-- 11 -->
-  <section class="block">
-    <div class="block-head">
-      <span class="idx">11</span>
-      <h3>Output settings</h3>
-      <span class="hint">Match your command's template</span>
-    </div>
-    <div class="block-body">
-      <div class="grid2">
-        <div class="field">
-          <label for="f_lines">Length of the write-up
-            <span class="sub">Block 43 usually holds 18 lines. Writing shorter forces every sentence to earn its place &mdash; 16 is the sweet spot.</span>
-          </label>
-          <select id="f_lines">
-            <option value="14">14 lines &mdash; tightest</option>
-            <option value="15">15 lines</option>
-            <option value="16" selected>16 lines &mdash; recommended</option>
-            <option value="18">18 lines &mdash; full block</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="f_chars">Characters per line</label>
-          <select id="f_chars">
-            <option value="91" selected>91 characters</option>
-            <option value="92">92 characters</option>
-            <option value="95">95 characters</option>
-          </select>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="actions no-print">
-    <div class="blockers" id="blockers"></div>
-    <div class="row">
-      <button type="button" class="btn primary" id="gen" disabled>Generate prompt</button>
-      <button type="button" class="btn ghost" id="pdfbtn">Brag sheet PDF</button>
-      <button type="button" class="btn ghost" id="emailbtn">Email it</button>
-      <button type="button" class="btn ghost" id="printbtn">Print</button>
-      <span class="spacer"></span>
-      <button type="button" class="btn ghost" id="save">Save draft</button>
-      <button type="button" class="btn ghost" id="loadbtn">Load draft</button>
-      <input type="file" id="loadfile" accept=".json,application/json" style="display:none">
-      <button type="button" class="btn ghost" id="clear">Clear</button>
-    </div>
-    <p class="action-hint"><strong>Email it</strong> walks you through it in two steps &mdash; it shows the directions and copies the subject first, then opens the share sheet when you tap continue. The address to send to is posted in the Discord group, not on this page.</p>
-    <div class="email-steps" id="email-steps"></div>
-  </div>
-
-  <div id="output">
-    <div class="out-head">
-      <strong>Your prompt</strong>
-      <span class="spacer"></span>
-      <span class="copied" id="copied"></span>
-      <button type="button" class="btn small" id="copy">Copy</button>
-    </div>
-    <textarea id="prompt-text" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
-  </div>
-
-  <h2 class="sec-title" id="reference">Help &amp; reference</h2>
-
-  <details class="ref">
-    <summary>Follow-up prompts for the second pass</summary>
-    <div class="ref-body">
-      <p>The first draft is a starting point. The AI will also suggest prompts tailored to your draft &mdash; these are the general-purpose ones.</p>
-      <p><strong>Length and fit</strong></p>
-      <p class="q">Too long. Cut it to the line limit by tightening sentences, not by deleting numbers.</p>
-      <p class="q">I have 2 lines of room left. Add the most valuable detail I gave you that did not make the draft.</p>
-      <p><strong>Strength and tone</strong></p>
-      <p class="q">Strip every adjective that is not carrying evidence, then rewrite with harder verbs.</p>
-      <p class="q">This reads like a job description. Rewrite each bullet so it ends on the result, not the task.</p>
-      <p class="q">The opening statement is generic. Rewrite it so it could only describe this Sailor.</p>
-      <p><strong>Content</strong></p>
-      <p class="q">Swap in the alternate bullet and show me the full write-up both ways.</p>
-      <p class="q">The leadership bullet shows me doing the work. Rewrite it to show me developing people. More detail: &hellip;</p>
-      <p class="q">Rebalance toward Climate/EO and Military Bearing &mdash; those traits are thin.</p>
-      <p><strong>Pressure-testing</strong></p>
-      <p class="q">Read this as a selection board member with 90 seconds. What is the weakest bullet, and what would make you skip this record?</p>
-      <p class="q">List every factual claim here. Flag anything you inferred rather than something I told you.</p>
-      <p class="q">Give me 3 alternate closing statements at different strengths so I can take them to my chief.</p>
-    </div>
-  </details>
-
-  <details class="ref">
-    <summary>ITG bullet skeletons</summary>
-    <div class="ref-body">
-      <p>Short Title Case lead-in, a period, then normal sentences. Fill in your own numbers.</p>
-      <p><strong>Opening statement</strong></p>
-      <code>Petty Officer [Name] is the instructor this division routes its hardest qualification cases to, and the watch section leader who returned [N] students to their crews on schedule.</code>
-      <p><strong>Bullet 1 &mdash; leadership or mentoring (mandatory first)</strong></p>
-      <code>- Develops Sailors. Mentored [N] junior personnel; [N] advanced in rate, [N] completed watch qualification, and [N] earned [recognition].</code>
-      <code>- Led From the Front. Supervised a [N]-person watch section through [N] evolutions with zero procedural compliance discrepancies.</code>
-      <p><strong>Bullet 2 &mdash; technical knowledge</strong></p>
-      <code>- Recognized Expert. Sought out site-wide for [system area] knowledge; resolved [N] technical questions and corrected [N] procedural errors before they reached students.</code>
-      <code>- Mastered the Material. Scored [N]% on level-of-knowledge examinations, [N] points above the division average.</code>
-      <p><strong>Bullet 3 &mdash; strongest remaining material</strong></p>
-      <code>- Superior Watchstander. Stood [N] watches as [station] across [N] evolutions, generating [N] hours of trainer availability for [N] student crews.</code>
-      <code>- Master Instructor. Delivered [N] hours of instruction to [N] personnel across [N] events; student exam average of [N]% exceeded the site standard.</code>
-      <code>- Pipeline Enabler. Conducted [N] oral checkouts for newly reported students in support of OCTG, returning [N] qualified watchstanders to their crews on schedule.</code>
-      <code>- Fixed the Process. Identified and corrected [problem], saving [N] man-hours per [period].</code>
-      <p><strong>Closing statements</strong></p>
-      <code>Petty Officer [Name] is a proven leader who excels at every task assigned, highly recommended for Chief Petty Officer.</code>
-      <code>Petty Officer [Name] is an excellent leader, has my recommendation for advancement to Chief Petty Officer upon qualification as Engineering Watch Supervisor.</code>
-      <code>Petty Officer [Name] is performing above paygrade and is ready now for assignment as [billet].</code>
-      <p style="margin-top:14px;color:#7A828A;font-size:13px;">Boards read recommendations as a ladder &mdash; "highly recommended" sits above "has my recommendation", which sits above a plain "recommended". Claiming a rung your record does not support is more damaging than the honest one.</p>
-    </div>
-  </details>
-
-  <details class="ref">
-    <summary>Verb bank</summary>
-    <div class="ref-body">
-      <p>Use these instead of "was responsible for" or "assisted with."</p>
-      <p class="verbs">ADVANCED &middot; AUTHORED &middot; BOARDED &middot; BUILT &middot; CERTIFIED &middot; CONDUCTED &middot; CORRECTED &middot; DELIVERED &middot; DEVELOPED &middot; DIRECTED &middot; DROVE &middot; ELIMINATED &middot; ENABLED &middot; EXECUTED &middot; IDENTIFIED &middot; IMPLEMENTED &middot; INSTRUCTED &middot; LED &middot; MANAGED &middot; MENTORED &middot; OVERHAULED &middot; QUALIFIED &middot; REDESIGNED &middot; RESOLVED &middot; REVISED &middot; SPEARHEADED &middot; STANDARDIZED &middot; SUPERVISED &middot; TRAINED &middot; VALIDATED</p>
-    </div>
-  </details>
-
-  <details class="ref">
-    <summary>How this goes wrong</summary>
-    <div class="ref-body">
+    <a class="card" href="transfer.html">
+      <p class="tag">Any time &middot; detaching</p>
+      <p class="grade">E-5<small> / </small>E-6</p>
+      <h2>Transfer &amp; separation</h2>
+      <p class="rates">Back to the fleet, new orders, separating or retiring</p>
       <ul>
-        <li><strong>Fabricated numbers.</strong> The fastest way to get a record questioned. If you don't know it, go find it. The prompt tells the AI to flag gaps instead of guessing &mdash; don't override that.</li>
-        <li><strong>Duties instead of results.</strong> "Stood watch as EWS" is a job description. "Stood 47 watches as EWS, enabling 312 hours of trainer availability" is an eval bullet.</li>
-        <li><strong>Everyone's eval reading the same.</strong> Differentiation comes from this worksheet, not the prompt. Thin inputs, generic output.</li>
-        <li><strong>Leaving off the first half of the year.</strong> If you transferred in mid-cycle, section 08 is not optional for you.</li>
-        <li><strong>Ignoring the soft traits.</strong> An all-technical narrative leaves Climate/EO and Military Bearing unsupported, and those marks won't defend.</li>
-        <li><strong>Skipping the proofread.</strong> You sign it. You own it.</li>
+        <li>Detachment eval</li>
+        <li>End of Tour award package</li>
+        <li>Civilian r&eacute;sum&eacute; bullets if you're getting out</li>
+      </ul>
+      <div class="status writing"><span class="lbl">Period</span>Your last eval to your detachment date</div>
+      <span class="go">Open worksheet <span class="arrow">&rarr;</span></span>
+    </a>
+  </div>
+
+  <h2 class="section-title">How it works</h2>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><h3>Fill the brag sheet</h3><p>Real numbers: watches, students, quals, results. It saves on your device as you type.</p></div>
+    <div class="step"><span class="n">02</span><h3>Generate the prompt</h3><p>One tap builds a prompt with your data, the eval rules, and the standard to hit.</p></div>
+    <div class="step"><span class="n">03</span><h3>Paste into any AI</h3><p>The reply comes back as a finished write-up, plus questions that would make it stronger.</p></div>
+    <div class="step"><span class="n">04</span><h3>Check it, then paste</h3><p>The checker fits it to Block 43 and flags any number that isn't on your sheet.</p></div>
+  </div>
+
+  <div class="rules">
+    <div class="opsec">
+      <h3>Before you type anything</h3>
+      <p><strong>Nothing classified, NNPI, or CUI goes into an AI chat.</strong> No plant parameters, design data, casualty procedures or schedules.</p>
+      <p>Counts and outcomes are fine &mdash; students trained, quals signed, hours delivered. Keep technical detail generic.</p>
+    </div>
+    <div class="never">
+      <h3>What it won't do</h3>
+      <ul>
+        <li>No ranking, summary group, or EP/MP/P language. That belongs to your chain of command.</li>
+        <li>No made-up numbers. The checker catches anything that isn't on your worksheet.</li>
+        <li>Nothing leaves your device. The pages run entirely in your browser.</li>
       </ul>
     </div>
-  </details>
+  </div>
 
-  <details class="ref">
-    <summary>Using this on a phone or tablet</summary>
-    <div class="ref-body">
-      <ul>
-        <li><strong>Save draft</strong> downloads a small file you can reopen later with <strong>Load draft</strong>. On iPhone it lands in Files or the share sheet; on Android it goes to Downloads.</li>
-        <li><strong>Your work saves automatically</strong> on this device as you type, so you can close the tab and come back to it. Clearing your browser data wipes it — use <strong>Save draft</strong> for anything you want to keep for sure, or to move it to another device.</li>
-        <li><strong>Print brag sheet</strong> opens your device's print dialog &mdash; pick a printer, or choose "Save as PDF" to email it to yourself.</li>
-        <li>If <strong>Copy</strong> doesn't work in your browser, tap into the prompt box, select all, and copy by hand.</li>
-      </ul>
-    </div>
-  </details>
-
-  <footer class="note">
-    The AI drafts, you verify. Confirm line count against your command's NAVFIT98A template before you commit. Ranking, summary group standing, and the EP/MP/P promotion recommendation are set by your chain of command and are deliberately left off this sheet.
+  <footer>
+    <span>Every worksheet prints a PDF brag sheet for your chain of command.</span>
+    <a href="e6.html?demo">Try it with sample data &rarr;</a>
   </footer>
 
-</div>
-
-<div id="printview"></div>
+</main>
 
 <script>
 (function(){
   "use strict";
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fmt(d){ return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
+  function dayDiff(a, b){ return Math.round((b - a) / 86400000); }
 
-  var ack = document.getElementById('ack');
-  var genBtn = document.getElementById('gen');
-  var output = document.getElementById('output');
-  var promptText = document.getElementById('prompt-text');
-  var collList = document.getElementById('coll-list');
-  var blockers = document.getElementById('blockers');
-  var ewsSel = document.getElementById('f_ews');
-  var cpoWrap = document.getElementById('cpo-wrap');
-  var cpoSel = document.getElementById('f_cpo');
-
-  function closestField(el){
-    var n = el;
-    while (n && n !== document.body){
-      if (n.className && (' ' + n.className + ' ').indexOf(' field ') > -1) return n;
-      n = n.parentNode;
-    }
-    return null;
+  /* Same rule the worksheets use: the current cycle is the first 15th of the
+     cycle month that is no more than 60 days in the past. */
+  function cycle(month){
+    var now = new Date(); now = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var floor = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 60);
+    var y = floor.getFullYear() - 1, end;
+    do { end = new Date(y, month - 1, 15); y++; } while (end < floor);
+    var start = new Date(end.getFullYear() - 1, month - 1, 16);
+    return {start:start, end:end, days:dayDiff(now, end)};
   }
 
-  /* ---------- collateral duty rows ---------- */
-  function addCollRow(duty, detail){
-    var row = document.createElement('div');
-    row.className = 'coll-row';
-
-    var a = document.createElement('input');
-    a.type = 'text';
-    a.placeholder = 'Duty (e.g., CFL, UPC, FCPOA VP)';
-    a.className = 'coll-duty';
-    a.setAttribute('autocomplete','off');
-    a.value = duty || '';
-
-    var b = document.createElement('input');
-    b.type = 'text';
-    b.placeholder = 'What you did and the result \u2014 with numbers';
-    b.className = 'coll-detail';
-    b.setAttribute('autocomplete','off');
-    b.value = detail || '';
-
-    var x = document.createElement('button');
-    x.type = 'button';
-    x.className = 'btn-x';
-    x.textContent = 'Remove';
-    x.addEventListener('click', function(){
-      row.parentNode.removeChild(row);
-      refresh();
-    });
-
-    a.addEventListener('input', refresh);
-    b.addEventListener('input', refresh);
-
-    row.appendChild(a); row.appendChild(b); row.appendChild(x);
-    collList.appendChild(row);
-  }
-  addCollRow();
-  document.getElementById('add-coll').addEventListener('click', function(){ addCollRow(); });
-
-  function collaterals(){
-    var out = [];
-    var rows = collList.querySelectorAll('.coll-row');
-    for (var i = 0; i < rows.length; i++){
-      var d = rows[i].querySelector('.coll-duty').value.trim();
-      var t = rows[i].querySelector('.coll-detail').value.trim();
-      if (d || t) out.push({duty:d, detail:t});
-    }
-    return out;
-  }
-
-  /* ---------- data collection ---------- */
-  function fields(){
-    var els = document.querySelectorAll('[data-field]');
-    var out = [];
-    for (var i = 0; i < els.length; i++){
-      var el = els[i];
-      out.push({
-        el: el,
-        id: el.id,
-        section: el.getAttribute('data-section'),
-        label: el.getAttribute('data-label'),
-        needsNum: el.hasAttribute('data-num'),
-        required: el.hasAttribute('data-req'),
-        group: el.getAttribute('data-reqgroup'),
-        value: el.value.trim()
-      });
-    }
-    return out;
-  }
-
-  /* ---------- EWS conditional ---------- */
-  function syncCpo(){
-    if (ewsSel.value === 'Yes' || ewsSel.value === 'In progress') cpoWrap.classList.remove('hidden');
-    else cpoWrap.classList.add('hidden');
-  }
-  ewsSel.addEventListener('change', function(){ syncCpo(); refresh(); });
-
-  /* ---------- readiness gauge ---------- */
-  var SEGS = 14;
-  var segWrap = document.getElementById('segments');
-  for (var s = 0; s < SEGS; s++){
-    var d = document.createElement('span');
-    d.className = 'seg';
-    segWrap.appendChild(d);
-  }
-  var segEls = segWrap.querySelectorAll('.seg');
-
-  function hasDigit(v){ return /\d/.test(v); }
-
-  /* ---------- required-field check ---------- */
-  function requirements(){
-    var f = fields();
-    var missing = [];
-    var groups = {};
-
-    for (var i = 0; i < f.length; i++){
-      var item = f[i];
-      var wrapper = closestField(item.el);
-
-      if (item.group){
-        if (!groups[item.group]) groups[item.group] = {filled:false, els:[]};
-        groups[item.group].els.push(wrapper);
-        if (item.value) groups[item.group].filled = true;
-        continue;
-      }
-
-      if (!item.required || !wrapper) continue;
-
-      if (item.value){
-        wrapper.className = wrapper.className.replace(/\s*needs/g,'');
-        if (wrapper.className.indexOf('filled-req') === -1) wrapper.className += ' filled-req';
-      } else {
-        wrapper.className = wrapper.className.replace(/\s*filled-req/g,'');
-        if (wrapper.className.indexOf('needs') === -1) wrapper.className += ' needs';
-        missing.push(item.label);
-      }
-    }
-
-    for (var g in groups){
-      var grp = groups[g];
-      for (var j = 0; j < grp.els.length; j++){
-        var w = grp.els[j];
-        if (!w) continue;
-        w.className = w.className.replace(/\s*needs/g,'').replace(/\s*filled-req/g,'');
-        w.className += grp.filled ? ' filled-req' : ' needs';
-      }
-      if (!grp.filled) missing.push('At least one of: events instructed, personnel trained, or oral checkouts conducted');
-    }
-
-    if (!ack.checked) missing.push('Acknowledge the notice at the top of the page');
-
-    return missing;
-  }
-
-  function refresh(){
-    var f = fields();
-    var score = 0, max = 0, quantified = 0, numFields = 0;
-    for (var i = 0; i < f.length; i++){
-      if (f[i].el === cpoSel) continue;
-      if (f[i].el.hasAttribute('data-calc')) continue;
-      var weight = f[i].needsNum ? 2 : 1;
-      max += weight;
-      if (f[i].value) score += weight;
-      if (f[i].needsNum){
-        numFields++;
-        if (hasDigit(f[i].value)) quantified++;
-      }
-    }
-    var c = collaterals();
-    max += 2;
-    if (c.length) score += 2;
-
-    var pct = max ? score / max : 0;
-    var lit = Math.round(pct * SEGS);
-    var strong = pct >= 0.7 && quantified >= Math.ceil(numFields * 0.6);
-
-    for (var j = 0; j < SEGS; j++){
-      segEls[j].className = 'seg' + (j < lit ? ' on' : '') + (j < lit && strong ? ' strong' : '');
-    }
-
-    var state = document.getElementById('gauge-state');
-    var note = document.getElementById('gauge-note');
-    var label, msg;
-
-    if (pct === 0){
-      label = 'Empty';
-      msg = 'A thin sheet produces a generic eval. Fields marked "needs a number" carry the most weight.';
-    } else if (pct < 0.3){
-      label = 'Thin';
-      msg = 'Not enough here yet to beat a boilerplate eval. ' + quantified + ' of ' + numFields + ' number fields have figures in them.';
-    } else if (pct < 0.55){
-      label = 'Developing';
-      msg = quantified + ' of ' + numFields + ' number fields are quantified. Numbers are what separate your eval from everyone else\u2019s.';
-    } else if (!strong){
-      label = 'Solid';
-      msg = 'Good coverage. Now go back and put figures in the rest \u2014 ' + quantified + ' of ' + numFields + ' number fields are quantified.';
+  function show(id, month){
+    var el = document.getElementById(id); if (!el) return;
+    var c = cycle(month);
+    var txt = el.querySelector('.txt');
+    var lbl = el.querySelector('.lbl');
+    var range = fmt(c.start) + ' – ' + fmt(c.end);
+    if (c.days < 0){
+      el.className = 'status writing';
+      lbl.textContent = 'Evals in progress';
+      txt.textContent = range + '. Ended ' + (-c.days) + ' day' + (c.days === -1 ? '' : 's') + ' ago.';
+    } else if (c.days <= 90){
+      el.className = 'status soon';
+      lbl.textContent = 'Ends in ' + c.days + ' day' + (c.days === 1 ? '' : 's');
+      txt.textContent = range;
     } else {
-      label = 'Strong';
-      msg = 'Well documented: ' + quantified + ' of ' + numFields + ' number fields quantified.';
-    }
-    state.textContent = label;
-    state.style.color = strong ? 'var(--ready)' : (pct > 0 ? 'var(--amber)' : '#8A9098');
-    note.textContent = msg;
-
-    var missing = requirements();
-    genBtn.disabled = missing.length > 0;
-
-    if (missing.length){
-      blockers.className = 'blockers';
-      var html = '<strong>Required before you can generate</strong><ul>';
-      for (var m = 0; m < missing.length; m++){
-        html += '<li>' + String(missing[m]).replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</li>';
-      }
-      blockers.innerHTML = html + '</ul>';
-    } else {
-      blockers.className = 'blockers clear';
-      blockers.innerHTML = '<strong>Ready to generate</strong>Everything required is filled in. Optional fields you skipped simply won\u2019t appear in the prompt.';
+      el.className = 'status open';
+      lbl.textContent = 'Current period';
+      txt.textContent = range;
     }
   }
-
-  /* ---------- evaluation period banner + calculated tenure ---------- */
-  var startEl  = document.getElementById('f_lasteval');
-  var endEl    = document.getElementById('f_endeval');
-  var repEl    = document.getElementById('f_reported');
-  var gainEl   = document.getElementById('f_gained');
-  var mosCmdEl = document.getElementById('f_moscmd');
-  var mosItgEl = document.getElementById('f_mositg');
-  var banner   = document.getElementById('period-banner');
-
-  function parseDate(v){
-    if (!v) return null;
-    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-    if (!m) return null;
-    return new Date(+m[1], +m[2] - 1, +m[3]);
-  }
-  function fmtDate(d){
-    if (!d) return '';
-    return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear();
-  }
-  function monthsBetween(a, b){
-    if (!a || !b) return null;
-    var m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth());
-    if (b.getDate() < a.getDate()) m -= 1;
-    return m;
-  }
-  function describeMonths(n){
-    if (n === null) return '';
-    if (n < 0) return 'date is after the end of the period';
-    if (n < 12) return n + (n === 1 ? ' month' : ' months');
-    var y = Math.floor(n / 12), r = n % 12;
-    return n + ' months (' + y + (y === 1 ? ' yr' : ' yrs') +
-           (r ? ' ' + r + ' mo' : '') + ')';
-  }
-
-  function updatePeriod(){
-    var a = parseDate(startEl.value), b = parseDate(endEl.value);
-    if (a && b && b > a){
-      banner.innerHTML = 'Everything you enter below should describe what you did between ' +
-        '<span class="dates">' + fmtDate(a) + '</span> and ' +
-        '<span class="dates">' + fmtDate(b) + '</span>.';
-      banner.style.display = '';
-    } else if (a && b){
-      banner.innerHTML = 'Check these dates \u2014 the end of the period is not after the start.';
-      banner.style.display = '';
-    } else {
-      banner.innerHTML = 'Set both dates above to fix your reporting period.';
-      banner.style.display = '';
-    }
-
-    var end = parseDate(endEl.value);
-    mosCmdEl.value = repEl.value  ? describeMonths(monthsBetween(parseDate(repEl.value), end))  : '';
-    mosItgEl.value = gainEl.value ? describeMonths(monthsBetween(parseDate(gainEl.value), end)) : '';
-  }
-
-  [startEl, endEl, repEl, gainEl].forEach(function(el){
-    el.addEventListener('input', updatePeriod);
-    el.addEventListener('change', updatePeriod);
-  });
-  updatePeriod();
-
-  var allInputs = document.querySelectorAll('[data-field]');
-  for (var k = 0; k < allInputs.length; k++){
-    allInputs[k].addEventListener('input', refresh);
-    allInputs[k].addEventListener('change', refresh);
-  }
-  ack.addEventListener('change', refresh);
-  syncCpo();
-  refresh();
-
-  /* ---------- autosave (works when hosted; silently off if storage is blocked) ---------- */
-  var KEY = 'itg-e6-bragsheet-v2';
-  var saveTag = document.getElementById('autosave');
-  var storeOK = (function(){
-    try {
-      var t = '__t';
-      window.localStorage.setItem(t, t);
-      window.localStorage.removeItem(t);
-      return true;
-    } catch(e){ return false; }
-  })();
-
-  function snapshot(){
-    var data = {fields:{}, collaterals:collaterals(),
-                lines:document.getElementById('f_lines').value,
-                chars:document.getElementById('f_chars').value,
-                ack:ack.checked};
-    var f = fields();
-    for (var i = 0; i < f.length; i++) data.fields[f[i].id] = f[i].value;
-    return data;
-  }
-
-  function applyData(data){
-    if (!data || !data.fields) return false;
-    for (var id in data.fields){
-      var el = document.getElementById(id);
-      if (!el) continue;
-      // never let an empty saved value wipe a defaulted date
-      if (!data.fields[id] && (id === 'f_lasteval' || id === 'f_endeval')) continue;
-      el.value = data.fields[id];
-    }
-    if (data.lines) document.getElementById('f_lines').value = data.lines;
-    if (data.chars) document.getElementById('f_chars').value = data.chars;
-    collList.innerHTML = '';
-    var c = data.collaterals || [];
-    if (!c.length) addCollRow();
-    for (var i = 0; i < c.length; i++) addCollRow(c[i].duty, c[i].detail);
-    return true;
-  }
-
-  var saveTimer = null;
-  function autosave(){
-    if (!storeOK) return;
-    if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(function(){
-      try {
-        window.localStorage.setItem(KEY, JSON.stringify(snapshot()));
-        saveTag.className = 'autosave';
-        saveTag.textContent = 'Saved';
-        setTimeout(function(){ if (saveTag.textContent === 'Saved') saveTag.textContent = ''; }, 1800);
-      } catch(e){
-        saveTag.className = 'autosave off';
-        saveTag.textContent = 'Not saved';
-      }
-    }, 600);
-  }
-
-  function restore(){
-    if (!storeOK){
-      saveTag.className = 'autosave off';
-      saveTag.textContent = 'No autosave';
-      return;
-    }
-    var raw = null;
-    try { raw = window.localStorage.getItem(KEY); } catch(e){}
-    if (!raw) return;
-    var data;
-    try { data = JSON.parse(raw); } catch(e){ return; }
-    if (applyData(data)){
-      syncCpo();
-      updatePeriod();
-      refresh();
-      saveTag.className = 'autosave';
-      saveTag.textContent = 'Draft restored';
-      setTimeout(function(){ saveTag.textContent = ''; }, 4000);
-    }
-  }
-
-  function wipeStore(){
-    if (!storeOK) return;
-    try { window.localStorage.removeItem(KEY); } catch(e){}
-  }
-
-  for (var q = 0; q < allInputs.length; q++){
-    allInputs[q].addEventListener('input', autosave);
-    allInputs[q].addEventListener('change', autosave);
-  }
-  document.getElementById('coll-list').addEventListener('input', autosave);
-  document.getElementById('add-coll').addEventListener('click', autosave);
-  document.getElementById('f_lines').addEventListener('change', autosave);
-  document.getElementById('f_chars').addEventListener('change', autosave);
-  restore();
-
-  /* ---------- prompt builder ---------- */
-  function buildPrompt(){
-    var f = fields();
-    var lines = document.getElementById('f_lines').value;
-    var chars = document.getElementById('f_chars').value;
-    var ewsQual = ewsSel.value === 'Yes';
-    var ewsProg = ewsSel.value === 'In progress';
-    var cpoStrength = (ewsQual || ewsProg) ? cpoSel.value : '';
-
-    var rateVal = document.getElementById('f_rate').value.trim();
-    var nameVal = document.getElementById('f_name').value.trim();
-    var openerName = 'Petty Officer ' + (nameVal ? nameVal : '[LAST NAME]');
-
-    var cpoPhrase = '';
-    if (cpoStrength === 'strongest'){
-      cpoPhrase = ewsProg ? 'is highly recommended for advancement to Chief Petty Officer'
-                          : 'highly recommended for Chief Petty Officer';
-    } else if (cpoStrength === 'standard'){
-      cpoPhrase = ewsProg ? 'has my recommendation for advancement to Chief Petty Officer'
-                          : 'has my recommendation for Chief Petty Officer';
-    } else if (cpoStrength === 'measured'){
-      cpoPhrase = ewsProg ? 'is recommended for advancement to Chief Petty Officer'
-                          : 'recommended for Chief Petty Officer';
-    }
-
-    var sheet = [];
-    var currentSection = null;
-    for (var i = 0; i < f.length; i++){
-      if (f[i].id === 'f_pfa' || f[i].id === 'f_cpo') continue;
-      // dates are worksheet context for the chain of command, not narrative material
-      if (f[i].id === 'f_lasteval' || f[i].id === 'f_endeval' || f[i].id === 'f_reported' ||
-          f[i].id === 'f_gained'   || f[i].id === 'f_moscmd' || f[i].id === 'f_mositg') continue;
-      if (!f[i].value) continue;
-      if (f[i].section !== currentSection){
-        currentSection = f[i].section;
-        sheet.push('');
-        sheet.push('[' + currentSection.toUpperCase() + ']');
-      }
-      sheet.push(f[i].label + ': ' + f[i].value);
-    }
-
-    var c = collaterals();
-    if (c.length){
-      sheet.push('');
-      sheet.push('[COLLATERAL DUTIES]');
-      for (var j = 0; j < c.length; j++){
-        sheet.push(c[j].duty + ': ' + c[j].detail);
-      }
-    }
-
-    var prevWork = document.getElementById('f_prevwork').value.trim() ||
-                   document.getElementById('f_prevdiv').value.trim();
-
-    // Time in the seat only matters to a board when the Sailor arrived during the
-    // period being reported on. Otherwise it is worksheet trivia and stays out.
-    var periodStart = parseDate(startEl.value);
-    var periodEnd   = parseDate(endEl.value);
-    var gainedDate  = parseDate(gainEl.value);
-    var reportDate  = parseDate(repEl.value);
-    var arrivedMidPeriod = null;
-    if (periodStart && periodEnd){
-      var arrival = null, where = '';
-      if (gainedDate && gainedDate > periodStart){ arrival = gainedDate; where = 'gained to ITG'; }
-      else if (reportDate && reportDate > periodStart){ arrival = reportDate; where = 'reported to the command'; }
-      if (arrival){
-        var inSeat = monthsBetween(arrival, periodEnd);
-        if (inSeat !== null && inSeat >= 0 && inSeat < 12){
-          arrivedMidPeriod = {months: inSeat, where: where, date: fmtDate(arrival)};
-        }
-      }
-    }
-
-    var p = [];
-    p.push('ROLE');
-    p.push('You are a seasoned U.S. Navy Chief Petty Officer with a nuclear-trained background who has');
-    p.push('written and screened hundreds of enlisted evaluations. You know NAVPERS 1616/26 and');
-    p.push('BUPERSINST 1610.10H conventions cold, and you know how selection boards read Block 43.');
-    p.push('');
-    p.push('TASK');
-    p.push('Write the Block 43 "Comments on Performance" narrative for the First Class Petty Officer');
-    p.push('described below.');
-    p.push('');
-    p.push('VOICE AND FORMATTING - FOLLOW EXACTLY');
-    p.push('1. DO NOT WRITE IN ALL CAPITAL LETTERS. Use normal sentence capitalization throughout.');
-    p.push('2. Each bullet begins with a short Title Case lead-in of one to three words, followed by a');
-    p.push('   period, then ordinary sentences. Like this:');
-    p.push('     - Expert Watchstander. Stood 58 watches as Engineering Watch Supervisor across 63');
-    p.push('       evolutions, generating 312 hours of trainer availability for 9 student crews.');
-    p.push('   The lead-in names the quality being demonstrated. The sentences supply the evidence.');
-    p.push('3. Every bullet follows action, then scope or number, then result. Never state a duty');
-    p.push('   without the result it produced.');
-    p.push('4. Use numerals for all numbers, and use every figure I have given you.');
-    p.push('5. Avoid filler adjectives. Words like "dedicated", "hardworking", "consummate');
-    p.push('   professional" and "consistently demonstrates" appear on nearly every eval a board reads');
-    p.push('   and tell them nothing. Cut any adjective that is not carrying evidence.');
-    p.push('6. NEVER INVENT A NUMBER, AWARD, QUALIFICATION, OR EVENT. If a bullet would be stronger');
-    p.push('   with data I did not provide, write [NEED NUMBER] and list what you need at the end.');
-    p.push('   Do not estimate, round up, or fill gaps with plausible-sounding detail.');
-    p.push('7. Do NOT write a ranking statement (no "#2 of 11") and do NOT assign a promotion');
-    p.push('   recommendation tier (no Early Promote / Must Promote / Promotable). Those belong to');
-    p.push('   the reporting senior.');
-    p.push('8. No classified, NNPI, or CUI content. Keep technical references generic. If anything I');
-    p.push('   have given you looks like it should not be in a commercial AI chat, tell me before writing.');
-    p.push('9. No exclamation points. No stacked adjectives. Plain, hard language.');
-    p.push('10. Fit the finished write-up within ' + lines + ' lines at approximately ' + chars + ' characters per line.');
-    p.push('    Count as you go and report the line count at the end.');
-    p.push('');
-    p.push('STRUCTURE - OPENING, THREE BULLETS, CLOSING');
-    p.push('');
-    p.push('Opening statement. One or two sentences. It must begin exactly in this form:');
-    p.push('  "' + openerName + ' is ..."');
-    p.push('It establishes what this Sailor is and the scope of the impact. Not a list of duties -');
-    p.push('a characterization that the three bullets then prove.');
-    p.push('');
-    p.push('Bullets. Exactly THREE bullets in the write-up itself. Do not exceed three.');
-    p.push('  - Bullet 1 MUST be leadership or mentoring. This is mandatory. Lead with people');
-    p.push('    developed and what happened to them, not with technical work.');
-    p.push('  - Bullet 2 should be technical knowledge and professional expertise.');
-    p.push('  - Bullet 3 is the strongest remaining material: watchstanding, training delivery,');
-    p.push('    OCTG support, programs, or a collateral duty.');
-    if (prevWork){
-      p.push('  - Time earlier in the reporting period was served in a different division. Work that');
-      p.push('    in where it is strongest, making clear it happened earlier in the period. It must');
-      p.push('    not displace the leadership bullet from the first position.');
-    }
-    p.push('');
-    p.push('Closing statement. One sentence. See the wording rules below.');
-    if (arrivedMidPeriod){
-      p.push('');
-      p.push('TIME IN THE SEAT - THIS ONE APPLIES');
-      p.push('This Sailor ' + arrivedMidPeriod.where + ' on ' + arrivedMidPeriod.date + ', roughly ' +
-             arrivedMidPeriod.months + ' months before the end of the reporting period.');
-      p.push('Because the record below was built in that short a time, say so once, in the');
-      p.push('opening statement or the strongest bullet - something to the effect of "in only ' +
-             arrivedMidPeriod.months + ' months".');
-      p.push('Do not repeat it and do not use it as an excuse for thin material. If the record is');
-      p.push('not strong, leave the timeframe out entirely.');
-    }
-    p.push('');
-    p.push('ALTERNATE BULLET');
-    p.push('After the finished write-up, under a heading "Alternate bullet", give ONE additional');
-    p.push('bullet built from strong material that did not make the cut, and say in a single line');
-    p.push('which of the three it would best replace and what the trade-off is. The Sailor picks.');
-    p.push('');
-    p.push('CLOSING STATEMENT - WORDING');
-
-    if (ewsQual && cpoStrength){
-      p.push('This Sailor is a qualified Engineering Watch Supervisor, so the write-up closes with a');
-      p.push('Chief Petty Officer recommendation. Write ONE sentence that begins with the rate,');
-      p.push('states the leadership quality earning the recommendation, and ends with this exact');
-      p.push('phrase: "' + cpoPhrase + '".');
-      p.push('Pattern to follow (do not copy the wording, follow the shape):');
-      p.push('  "' + openerName + ' is a proven leader who excels at every task assigned, ' + cpoPhrase + '."');
-    } else if (ewsProg && cpoStrength){
-      p.push('This Sailor is in the Engineering Watch Supervisor qualification pipeline but is not yet');
-      p.push('qualified, so the recommendation must be made conditional on that qualification. Write');
-      p.push('ONE sentence that begins with the rate, states the leadership quality, and makes the');
-      p.push('advancement recommendation contingent on earning EWS.');
-      p.push('Pattern to follow (do not copy the wording, follow the shape):');
-      p.push('  "' + openerName + ' is an excellent leader, ' + cpoPhrase);
-      p.push('   upon qualification as Engineering Watch Supervisor."');
-    } else if (ewsQual || ewsProg){
-      p.push('No Chief Petty Officer statement was authorized. Close on demonstrated readiness for');
-      p.push('increased responsibility and name the specific next billet. Do not write a Chief Petty');
-      p.push('Officer recommendation.');
-    } else {
-      p.push('This Sailor is not Engineering Watch Supervisor qualified. Do NOT write a Chief Petty');
-      p.push('Officer recommendation - a board reads an unearned one as inflation and it damages the');
-      p.push('record. Close instead on demonstrated readiness for increased responsibility, naming');
-      p.push('the specific next billet the Sailor is ready for.');
-    }
-    p.push('The closing is one sentence, in sentence case, with no exclamation point.');
-    p.push('');
-    p.push('TRAIT COVERAGE');
-    p.push('The narrative must supply evidence for these seven graded traits. Tell me at the end which');
-    p.push('traits are thinly supported so I can go find more material:');
-    p.push('  1. Professional Knowledge');
-    p.push('  2. Quality of Work');
-    p.push('  3. Command or Organizational Climate / Equal Opportunity');
-    p.push('  4. Military Bearing / Character');
-    p.push('  5. Personal Job Accomplishment / Initiative');
-    p.push('  6. Teamwork');
-    p.push('  7. Leadership');
-    p.push('');
-    p.push('COMMAND CONTEXT - USE THIS TO FRAME IMPACT');
-    p.push('The member is a nuclear-trained First Class Petty Officer (MMN1, EMN1, or ETN1) assigned to an');
-    p.push('Interactive Training Group (ITG). ITG operates and stands watch on land-based propulsion plant');
-    p.push('trainers, executes the majority of the site\u2019s training events, and supports the Off Crew');
-    p.push('Training Group (OCTG) by conducting oral checkouts and boards for newly reported students.');
-    p.push('Impact at ITG is measured in watchstanders qualified, students trained and boarded, training');
-    p.push('events executed, instruction hours delivered, trainer availability and watch coverage, exam and');
-    p.push('board pass rates, lesson material developed, and pipeline throughput - students returned to');
-    p.push('their crews qualified and on time. Frame accomplishments as fleet readiness generated, not');
-    p.push('tasks completed. A bullet about qualifying watchstanders is really a bullet about crews that');
-    p.push('can get underway.');
-    p.push('');
-    p.push('MEMBER INFORMATION');
-    p.push(sheet.join('\n').replace(/^\n+/, ''));
-    p.push('');
-    p.push('STANDARD OF COMPLETION - THIS IS THE MOST IMPORTANT INSTRUCTION');
-    p.push('Your first reply must be a finished product, not a draft to be worked up. Assume the');
-    p.push('Sailor will copy your write-up straight into Block 43 and submit it. That means:');
-    p.push('  - No placeholders, no square brackets, no blanks to fill in, and no [NEED NUMBER]');
-    p.push('    tags inside the write-up itself. The one permitted exception is the last name if I');
-    p.push('    did not give you one.');
-    p.push('  - If a figure is missing, write the bullet using only what I did give you and make it');
-    p.push('    work. Do not invent the number, and do not leave a gap where it would have gone.');
-    p.push('    Note separately, below the write-up, that the bullet would be stronger with it.');
-    p.push('  - No markdown, no bold, no asterisks, no headings inside the write-up. Plain text');
-    p.push('    only, with each bullet starting with a hyphen and a space.');
-    p.push('  - Check the length yourself before you answer. Count the characters in your longest');
-    p.push('    line and rewrite anything over ' + chars + ' characters until it fits. Do not hand me');
-    p.push('    something I have to reflow.');
-    p.push('  - Put the write-up first in your reply, by itself, so it can be selected and copied');
-    p.push('    in one go. Everything else comes after it.');
-    p.push('Aim for something the Sailor could submit as-is, and that their chief would only need');
-    p.push('to adjust at the margins.');
-    p.push('');
-    p.push('WHAT TO GIVE ME BACK, IN THIS ORDER');
-    p.push('1. The finished Block 43 write-up, under the heading "READY TO PASTE" and nothing else');
-    p.push('   mixed into it: opening statement, three bullets, closing statement.');
-    p.push('2. Line count and longest line length, confirming it fits ' + lines + ' lines of ' + chars + ' characters.');
-    p.push('3. The alternate bullet, with the one-line note on what it would replace.');
-    p.push('4. Any figures that would have strengthened a bullet, as specific questions.');
-    p.push('5. One line on which of the seven traits are weakly supported by this material.');
-    p.push('6. QUESTIONS FOR ME. Ask up to five specific questions whose answers would most improve');
-    p.push('   this write-up. Ask about missing numbers, unclear scope, outcomes you suspect exist but');
-    p.push('   were not stated, and anything ambiguous in what I gave you. Do not ask generic');
-    p.push('   questions - ask about this Sailor and this material.');
-    p.push('7. SUGGESTED NEXT PROMPTS. Give me five short follow-up prompts, written so I can paste');
-    p.push('   them straight back to you, that would sharpen this specific draft. Tailor them to the');
-    p.push('   actual weaknesses you see - not a generic list.');
-    p.push('');
-    p.push('If what I have given you is too thin to write a credible eval, say so and ask me targeted');
-    p.push('questions instead of writing something generic.');
-
-    return p.join('\n');
-  }
-
-  genBtn.addEventListener('click', function(){
-    promptText.value = buildPrompt();
-    output.className = 'show';
-    try {
-      if (output.scrollIntoView) output.scrollIntoView({behavior:'smooth', block:'start'});
-    } catch(e){
-      try { output.scrollIntoView(); } catch(e2){}
-    }
-  });
-
-  /* ---------- copy, with fallback for iOS and file:// ---------- */
-  document.getElementById('copy').addEventListener('click', function(){
-    var flag = document.getElementById('copied');
-    function ok(){ flag.textContent = 'Copied'; setTimeout(function(){ flag.textContent = ''; }, 2200); }
-    function manual(){ flag.textContent = 'Select and copy'; }
-
-    function legacy(){
-      try {
-        promptText.focus();
-        promptText.setSelectionRange(0, promptText.value.length);
-        if (document.execCommand('copy')) ok(); else manual();
-      } catch(e){ manual(); }
-    }
-
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
-      navigator.clipboard.writeText(promptText.value).then(ok, legacy);
-    } else {
-      legacy();
-    }
-  });
-
-
-  /* ================= PDF brag sheet =================
-     Browser print engines disagree about pagination — iOS Safari in
-     particular drops content after a forced page break. So the brag sheet
-     is written as a real PDF here instead: we control the page breaks,
-     the bytes are identical on every device, and nothing can be clipped. */
-
-  var HELV_W  = [278,278,355,556,556,889,667,222,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,222,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-  var HELVB_W = [278,333,474,556,556,889,722,278,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,278,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
-
-  function textWidth(str, size, bold){
-    var t = bold ? HELVB_W : HELV_W, total = 0;
-    for (var i = 0; i < str.length; i++){
-      var c = str.charCodeAt(i);
-      total += (c >= 32 && c <= 126) ? t[c - 32] : 500;
-    }
-    return total * size / 1000;
-  }
-
-  function pdfEscape(s){
-    return s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
-  }
-
-  // strip anything outside WinAnsi-safe ASCII so the PDF never shows mojibake
-  function asciiize(s){
-    return String(s)
-      .replace(/[\u2018\u2019]/g, "'")
-      .replace(/[\u201C\u201D]/g, '"')
-      .replace(/[\u2013\u2014]/g, '-')
-      .replace(/\u00b7/g, '-')
-      .replace(/[^\x20-\x7E\n]/g, '');
-  }
-
-  function wrapText(str, size, bold, maxW){
-    str = asciiize(str);
-    var out = [];
-    var paras = str.split('\n');
-    for (var p = 0; p < paras.length; p++){
-      var words = paras[p].split(/\s+/).filter(Boolean);
-      if (!words.length){ out.push(''); continue; }
-      var line = '';
-      for (var i = 0; i < words.length; i++){
-        var word = words[i];
-        // hard-break a single word longer than the column
-        while (textWidth(word, size, bold) > maxW && word.length > 1){
-          var cut = word.length;
-          while (cut > 1 && textWidth(word.slice(0, cut), size, bold) > maxW) cut--;
-          if (line) { out.push(line); line = ''; }
-          out.push(word.slice(0, cut));
-          word = word.slice(cut);
-        }
-        var trial = line ? line + ' ' + word : word;
-        if (textWidth(trial, size, bold) <= maxW){ line = trial; }
-        else { if (line) out.push(line); line = word; }
-      }
-      if (line) out.push(line);
-    }
-    return out;
-  }
-
-  function buildBragSheetPDF(){
-    // ---- page geometry, in points ----
-    var PW = 612, PH = 792;              // US Letter
-    var M  = 40;                          // margin
-    var CW = PW - M * 2;                  // content width
-    var COL_GAP = 14;
-    var HALF = (CW - COL_GAP) / 2;
-
-    var S_NAME = 13, S_META = 6.5, S_SEC = 7.5, S_LAB = 6.5, S_VAL = 8.5, S_FOOT = 6.5;
-    var LH_VAL = S_VAL * 1.28, LH_LAB = S_LAB * 1.25;
-
-    var f = fields();
-    var nm = document.getElementById('f_name').value.trim();
-    var rt = document.getElementById('f_rate').value.trim();
-    var who = (rt + ' ' + nm).replace(/\s+/g,' ').trim();
-    var stamp = new Date().toLocaleDateString();
-
-    var anyData = false;
-    for (var a = 0; a < f.length; a++){
-      if (f[a].el === cpoSel && ewsSel.value !== 'Yes' && ewsSel.value !== 'In progress') continue;
-      if (f[a].value){ anyData = true; break; }
-    }
-    if (!anyData && collaterals().length) anyData = true;
-
-    // ---- flatten into drawable blocks with known heights ----
-    var blocks = [];
-
-    function labelValueBlock(label, value, required, w){
-      var labLines = wrapText(label + (required ? ' *' : ''), S_LAB, false, w);
-      var valLines = value ? wrapText(value, S_VAL, false, w) : [];
-      var h = labLines.length * LH_LAB + 2 +
-              (valLines.length ? valLines.length * LH_VAL : 16) + 7;
-      return {type:'lv', lab:labLines, val:valLines, w:w, h:h, blank:!value};
-    }
-
-    var currentSection = null, pending = null;
-
-    function pushPair(left, right){
-      blocks.push({type:'pair', left:left, right:right,
-                   h: Math.max(left.h, right ? right.h : 0)});
-    }
-    function flush(){
-      if (pending){ pushPair(pending, null); pending = null; }
-    }
-
-    for (var i = 0; i < f.length; i++){
-      var item = f[i];
-      if (item.el === cpoSel && ewsSel.value !== 'Yes' && ewsSel.value !== 'In progress') continue;
-      if (anyData && !item.value) continue;
-
-      if (item.section !== currentSection){
-        flush();
-        currentSection = item.section;
-        blocks.push({type:'sec', text:asciiize(currentSection).toUpperCase(), h:15});
-      }
-
-      var wide = anyData ? (item.value.length > 58) : (item.el.tagName === 'TEXTAREA');
-      if (wide){
-        flush();
-        blocks.push({type:'single', item:labelValueBlock(item.label, item.value, item.required, CW),
-                     h:0});
-        blocks[blocks.length-1].h = blocks[blocks.length-1].item.h;
-      } else if (pending){
-        pushPair(pending, labelValueBlock(item.label, item.value, item.required, HALF));
-        pending = null;
-      } else {
-        pending = labelValueBlock(item.label, item.value, item.required, HALF);
-      }
-    }
-    flush();
-
-    var c = collaterals();
-    if (c.length || !anyData){
-      blocks.push({type:'sec', text:'COLLATERAL DUTIES', h:15});
-      var rows = c.length ? c : [{duty:'',detail:''},{duty:'',detail:''},{duty:'',detail:''}];
-      for (var j = 0; j < rows.length; j++){
-        var blk = labelValueBlock(rows[j].duty || 'DUTY / WHAT YOU DID / RESULT',
-                                  rows[j].detail, false, CW);
-        blocks.push({type:'single', item:blk, h:blk.h});
-      }
-    }
-
-    // ---- paginate ----
-    var HEAD_H = 30, FOOT_H = 22;
-    var top = PH - M - HEAD_H;
-    var bottom = M + FOOT_H;
-    var avail = top - bottom;
-
-    var pages = [[]], used = 0;
-    for (var b = 0; b < blocks.length; b++){
-      var blk2 = blocks[b];
-      var need = blk2.h;
-      // keep a section heading with at least its first block
-      if (blk2.type === 'sec' && blocks[b+1]) need += blocks[b+1].h;
-      if (used + need > avail && pages[pages.length-1].length){
-        pages.push([]); used = 0;
-      }
-      pages[pages.length-1].push(blk2);
-      used += blk2.h;
-    }
-
-    // ---- draw ----
-    var contents = [];
-    for (var pi = 0; pi < pages.length; pi++){
-      var ops = [];
-      var y = PH - M;
-
-      function txt(s, x, yy, size, bold){
-        ops.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + size + ' Tf ' +
-                 x.toFixed(2) + ' ' + yy.toFixed(2) + ' Td (' +
-                 pdfEscape(asciiize(s)) + ') Tj ET');
-      }
-      function line(x1,y1,x2,y2,wid,gray){
-        ops.push((gray===undefined?0.6:gray) + ' G ' + wid + ' w ' +
-                 x1.toFixed(2)+' '+y1.toFixed(2)+' m '+x2.toFixed(2)+' '+y2.toFixed(2)+' l S');
-      }
-
-      // header
-      txt(who ? ('E-6 Brag Sheet - ' + who) : 'E-6 Brag Sheet - Name: ______________________',
-          M, y - S_NAME, S_NAME, true);
-      y -= S_NAME + 3;
-      txt('ITG - NAVPERS 1616/26 BLOCK 43 WORKSHEET - ' + stamp + ' - NO CLASSIFIED, NNPI, OR CUI',
-          M, y - S_META, S_META, false);
-      y -= S_META + 5;
-      line(M, y, PW - M, y, 1.2, 0);
-      y -= 8;
-
-      function drawLV(blk, x, yy){
-        var yc = yy;
-        for (var k = 0; k < blk.lab.length; k++){
-          txt(blk.lab[k].toUpperCase(), x, yc - S_LAB, S_LAB, false);
-          yc -= LH_LAB;
-        }
-        yc -= 2;
-        if (blk.val.length){
-          for (var v = 0; v < blk.val.length; v++){
-            txt(blk.val[v], x, yc - S_VAL, S_VAL, false);
-            yc -= LH_VAL;
-          }
-        } else {
-          yc -= 16;
-        }
-        line(x, yc - 1.5, x + blk.w, yc - 1.5, 0.4, blk.blank ? 0.75 : 0.6);
-        return yc;
-      }
-
-      for (var q = 0; q < pages[pi].length; q++){
-        var blk3 = pages[pi][q];
-        if (blk3.type === 'sec'){
-          ops.push('0.91 0.91 0.90 rg ' + M + ' ' + (y - 11).toFixed(2) + ' ' +
-                   CW + ' 12 re f');
-          ops.push('0 g ' + M + ' ' + (y - 11).toFixed(2) + ' 2 12 re f');
-          txt(blk3.text, M + 5, y - 8.5, S_SEC, true);
-          y -= 15;
-        } else if (blk3.type === 'single'){
-          drawLV(blk3.item, M, y);
-          y -= blk3.h;
-        } else {
-          drawLV(blk3.left, M, y);
-          if (blk3.right) drawLV(blk3.right, M + HALF + COL_GAP, y);
-          y -= blk3.h;
-        }
-      }
-
-      // footer
-      var fy = M + 12;
-      line(M, fy + 8, PW - M, fy + 8, 0.7, 0);
-      txt(who || 'Name: ____________', M, fy, S_FOOT, true);
-      var wOff = textWidth(who || 'Name: ____________', S_FOOT, true) + 8;
-      txt('* required to generate the prompt. Ranking, summary group standing, and promotion recommendation are set by the chain of command.',
-          M + wOff, fy, S_FOOT, false);
-      var pgLabel = 'Page ' + (pi + 1) + ' of ' + pages.length;
-      txt(pgLabel, PW - M - textWidth(pgLabel, S_FOOT, false), fy, S_FOOT, false);
-
-      contents.push(ops.join('\n'));
-    }
-
-    // ---- assemble the PDF file ----
-    var objs = [];
-    var nPages = contents.length;
-    var kids = [];
-    for (var k2 = 0; k2 < nPages; k2++) kids.push((4 + k2 * 2) + ' 0 R');
-
-    objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-    objs[2] = '<< /Type /Pages /Count ' + nPages + ' /Kids [' + kids.join(' ') + '] >>';
-    objs[3] = '<< /Font << /F1 ' + (4 + nPages * 2) + ' 0 R /F2 ' + (5 + nPages * 2) + ' 0 R >> >>';
-    for (var k3 = 0; k3 < nPages; k3++){
-      var pnum = 4 + k3 * 2, cnum = pnum + 1;
-      objs[pnum] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + PW + ' ' + PH +
-                   '] /Resources 3 0 R /Contents ' + cnum + ' 0 R >>';
-      objs[cnum] = {stream: contents[k3]};
-    }
-    objs[4 + nPages * 2] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
-    objs[5 + nPages * 2] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
-
-    var out = '%PDF-1.4\n';
-    var offsets = [];
-    for (var oi = 1; oi < objs.length; oi++){
-      offsets[oi] = out.length;
-      var body = objs[oi];
-      if (body && body.stream !== undefined){
-        out += oi + ' 0 obj\n<< /Length ' + body.stream.length + ' >>\nstream\n' +
-               body.stream + '\nendstream\nendobj\n';
-      } else {
-        out += oi + ' 0 obj\n' + body + '\nendobj\n';
-      }
-    }
-    var xref = out.length;
-    var count = objs.length;
-    out += 'xref\n0 ' + count + '\n0000000000 65535 f \n';
-    for (var xi = 1; xi < count; xi++){
-      out += ('0000000000' + offsets[xi]).slice(-10) + ' 00000 n \n';
-    }
-    out += 'trailer\n<< /Size ' + count + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
-
-    var bytes = new Uint8Array(out.length);
-    for (var bi = 0; bi < out.length; bi++) bytes[bi] = out.charCodeAt(bi) & 0xFF;
-    return {blob: new Blob([bytes], {type:'application/pdf'}), pages: nPages};
-  }
-
-  function bragSheetLabel(){
-    var rt = document.getElementById('f_rate').value.trim();
-    var nm = document.getElementById('f_name').value.trim();
-    var who = (rt + ' ' + nm).replace(/\s+/g,' ').trim();
-    return who ? who + ' Brag Sheet' : 'E-6 Brag Sheet';
-  }
-  function bragSheetFilename(){
-    return bragSheetLabel().replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'') + '.pdf';
-  }
-
-  function downloadBragSheetPDF(){
-    var res = buildBragSheetPDF();
-    var url = URL.createObjectURL(res.blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = bragSheetFilename();
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
-    return res.pages;
-  }
-
-  /* ---------- print view ----------
-     Pagination is done here in JS instead of relying on the browser.
-     Safari, Chrome and Firefox all disagree about repeating table headers
-     and about where to break, and Safari will silently clip the tail of a
-     long table. So: measure every block at true print width, pack the
-     blocks into explicit page containers, and give each page its own
-     header and footer carrying the Sailor's name.                        */
-
-  var PRINT_USABLE_IN = 8.55;   // 11in page - 1in margins - room for the
-                                // browser's own URL/page-number strips.
-                                // Deliberately conservative: an extra page is
-                                // cosmetic, an overflowing page loses content.
-  var PX_PER_IN = 96;
-
-  function buildPrintView(){
-    var pv = document.getElementById('printview');
-    pv.innerHTML = '';
-    pv.className = '';
-
-    var f = fields();
-    var nm = document.getElementById('f_name').value.trim();
-    var rt = document.getElementById('f_rate').value.trim();
-    var who = (rt + ' ' + nm).replace(/\s+/g,' ').trim();
-    var stamp = new Date().toLocaleDateString();
-
-    // Filled sheet -> print only what's filled. Empty sheet -> print the
-    // whole worksheet with writing lines so it can be filled by hand.
-    var anyData = false;
-    for (var a = 0; a < f.length; a++){
-      if (f[a].el === cpoSel && ewsSel.value !== 'Yes' && ewsSel.value !== 'In progress') continue; // has a default value
-      if (f[a].value){ anyData = true; break; }
-    }
-    if (!anyData && collaterals().length) anyData = true;
-
-    function headEl(){
-      var d = document.createElement('div');
-      d.className = 'pv-head';
-      var n = document.createElement('span');
-      n.className = 'rh-name';
-      n.textContent = who ? ('E-6 Brag Sheet \u2014 ' + who)
-                          : 'E-6 Brag Sheet \u2014 Name: ______________________';
-      var m = document.createElement('span');
-      m.className = 'rh-meta';
-      m.textContent = 'ITG \u00b7 NAVPERS 1616/26 Block 43 worksheet \u00b7 ' + stamp +
-                      ' \u00b7 No classified, NNPI, or CUI';
-      d.appendChild(n); d.appendChild(m);
-      return d;
-    }
-
-    function footEl(pageNum, pageCount){
-      var d = document.createElement('div');
-      d.className = 'pv-foot';
-      var w = document.createElement('span');
-      w.className = 'who';
-      w.textContent = who || 'Name: ____________';
-      var note = document.createElement('span');
-      note.textContent = '* required to generate the prompt. Ranking, summary group standing, and promotion recommendation are set by the chain of command.' +
-                         (anyData ? '' : ' Blank worksheet \u2014 fill by hand, then enter online.');
-      var pg = document.createElement('span');
-      pg.className = 'pg';
-      pg.textContent = 'Page ' + pageNum + ' of ' + pageCount;
-      d.appendChild(w); d.appendChild(note); d.appendChild(pg);
-      return d;
-    }
-
-    function itemEl(item, wide){
-      var d = document.createElement('div');
-      d.className = 'pv-item' + (wide ? ' wide' : '');
-      var lab = document.createElement('div');
-      lab.className = 'pv-label';
-      lab.textContent = item.label;
-      if (item.required){
-        var star = document.createElement('span');
-        star.className = 'r';
-        star.textContent = ' *';
-        lab.appendChild(star);
-      }
-      var val = document.createElement('div');
-      val.className = 'pv-val' + (item.value ? '' : ' blank');
-      val.textContent = item.value;
-      d.appendChild(lab); d.appendChild(val);
-      return d;
-    }
-
-    // ---- 1. build a flat list of blocks ----
-    var blocks = [];
-    var currentSection = null;
-    var pendingItem = null;
-
-    function rowOf(children){
-      var r = document.createElement('div');
-      r.className = 'pv-row';
-      for (var i = 0; i < children.length; i++) r.appendChild(children[i]);
-      return r;
-    }
-    function flushPending(){
-      if (!pendingItem) return;
-      blocks.push(rowOf([pendingItem, document.createElement('div')]));
-      pendingItem = null;
-    }
-
-    for (var i = 0; i < f.length; i++){
-      var item = f[i];
-      if (item.el === cpoSel && ewsSel.value !== 'Yes' && ewsSel.value !== 'In progress') continue;
-      if (anyData && !item.value) continue;
-
-      if (item.section !== currentSection){
-        flushPending();
-        currentSection = item.section;
-        var sec = document.createElement('div');
-        sec.className = 'pv-sec' + (blocks.length === 0 ? ' first' : '');
-        sec.textContent = currentSection;
-        blocks.push(sec);
-      }
-
-      var wide = anyData ? (item.value.length > 58)
-                         : (item.el.tagName === 'TEXTAREA');
-
-      if (wide){
-        flushPending();
-        blocks.push(rowOf([itemEl(item, true)]));
-      } else if (pendingItem){
-        blocks.push(rowOf([pendingItem, itemEl(item, false)]));
-        pendingItem = null;
-      } else {
-        pendingItem = itemEl(item, false);
-      }
-    }
-    flushPending();
-
-    var c = collaterals();
-    if (c.length || !anyData){
-      var csec = document.createElement('div');
-      csec.className = 'pv-sec';
-      csec.textContent = 'Collateral duties';
-      blocks.push(csec);
-      var rows = c.length ? c : [{duty:'',detail:''},{duty:'',detail:''},{duty:'',detail:''}];
-      for (var j = 0; j < rows.length; j++){
-        blocks.push(rowOf([itemEl({
-          label: rows[j].duty ? rows[j].duty : 'Duty / what you did / result',
-          value: rows[j].detail,
-          required: false
-        }, true)]));
-      }
-    }
-
-    // ---- 2. measure every block at real print width ----
-    var scratch = document.createElement('div');
-    pv.appendChild(scratch);
-    pv.className = 'measuring';
-
-    var probeHead = headEl();
-    var probeFoot = footEl(1, 1);
-    scratch.appendChild(probeHead);
-    scratch.appendChild(probeFoot);
-    var headH = probeHead.offsetHeight;
-    var footH = probeFoot.offsetHeight;
-    scratch.innerHTML = '';
-
-    var heights = [];
-    for (var b = 0; b < blocks.length; b++){
-      scratch.appendChild(blocks[b]);
-      heights.push(blocks[b].offsetHeight +
-        parseFloat(getComputedStyle(blocks[b]).marginTop || 0) +
-        parseFloat(getComputedStyle(blocks[b]).marginBottom || 0));
-      scratch.removeChild(blocks[b]);
-    }
-
-    pv.className = '';
-    pv.innerHTML = '';
-
-    // ---- 3. pack blocks into pages ----
-    var budget = (PRINT_USABLE_IN * PX_PER_IN) - headH - footH;
-    var pages = [[]];
-    var used = 0;
-
-    for (var k = 0; k < blocks.length; k++){
-      var h = heights[k];
-      var isSection = blocks[k].className.indexOf('pv-sec') > -1;
-
-      if (used + h > budget && pages[pages.length - 1].length){
-        pages.push([]);
-        used = 0;
-      }
-      // don't strand a section heading alone at the foot of a page
-      if (isSection && used + h + (heights[k+1] || 0) > budget && pages[pages.length-1].length){
-        pages.push([]);
-        used = 0;
-      }
-      pages[pages.length - 1].push(blocks[k]);
-      used += h;
-    }
-
-    // ---- 4. render the pages ----
-    for (var pnum = 0; pnum < pages.length; pnum++){
-      var page = document.createElement('div');
-      page.className = 'pv-page';
-      page.appendChild(headEl());
-      var body = document.createElement('div');
-      for (var m2 = 0; m2 < pages[pnum].length; m2++) body.appendChild(pages[pnum][m2]);
-      page.appendChild(body);
-      page.appendChild(footEl(pnum + 1, pages.length));
-      pv.appendChild(page);
-    }
-  }
-
-  /* Email handoff.
-     mailto: cannot carry an attachment - it is not in the spec and no browser
-     supports it. The Web Share API can, so on phones we hand the PDF straight to
-     the share sheet and the Sailor picks Mail. On anything without it we download
-     the PDF and open an empty draft with the subject filled in, so they attach the
-     file that just landed. No recipient is ever pre-filled. */
-  var emailSteps = document.getElementById('email-steps');
-
-  function stepsPanel(title, items, buttons){
-    var html = '<h4>' + title + '</h4><ol>';
-    for (var i = 0; i < items.length; i++) html += '<li>' + items[i] + '</li>';
-    html += '</ol>';
-    if (buttons && buttons.length){
-      html += '<div class="steps-actions">';
-      for (var b = 0; b < buttons.length; b++){
-        html += '<button type="button" class="btn ' + (buttons[b].kind || 'ghost') +
-                ' small" id="' + buttons[b].id + '">' + buttons[b].label + '</button>';
-      }
-      html += '</div>';
-    }
-    emailSteps.innerHTML = html;
-    emailSteps.className = 'email-steps show';
-    try { emailSteps.scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){}
-  }
-
-  function copySubject(subject){
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
-        navigator.clipboard.writeText(subject);
-        return true;
-      }
-    } catch(e){}
-    return false;
-  }
-
-  function canShareFiles(){
-    try {
-      if (!(navigator.canShare && navigator.share)) return false;
-      var probe = new File([new Blob(['x'],{type:'application/pdf'})], 'p.pdf', {type:'application/pdf'});
-      return !!navigator.canShare({files:[probe]});
-    } catch(e){ return false; }
-  }
-
-  /* Two steps on purpose: the share sheet covers the whole screen the moment it
-     opens, so the directions have to be read and the subject copied BEFORE it
-     appears. The second button supplies the user gesture navigator.share needs. */
-  document.getElementById('emailbtn').addEventListener('click', function(){
-    var subject = bragSheetLabel();
-    var copied  = copySubject(subject);
-    var sharing = canShareFiles();
-
-    var items = [];
-    items.push('<strong>Get the address from the Discord group.</strong> The email address to send this to is posted there \u2014 it is deliberately not on this page.');
-
-    if (sharing){
-      items.push(copied
-        ? 'Subject <strong>' + subject + '</strong> is copied to your clipboard.'
-        : 'Copy this subject down: <strong>' + subject + '</strong> (your browser blocked the automatic copy).');
-      items.push('Tap <strong>Open share sheet</strong> below, then choose <strong>Mail</strong>.');
-      items.push('The PDF will already be attached as <code>' + bragSheetFilename() + '</code>.');
-      items.push('The subject line comes up blank on iPhone \u2014 tap it and paste. Add the address and send.');
-    } else {
-      items.push(copied
-        ? 'Subject <strong>' + subject + '</strong> is copied to your clipboard.'
-        : 'Subject to use: <strong>' + subject + '</strong>');
-      items.push('Tap <strong>Download and open draft</strong> below. The PDF saves to your Downloads folder.');
-      items.push('Attach <code>' + bragSheetFilename() + '</code> to the draft that opens, add the address, and send.');
-      items.push('If no draft opens, your browser has no mail app linked \u2014 just attach the downloaded PDF to an email yourself.');
-    }
-
-    stepsPanel('Read this first, then continue', items, [
-      {id:'email-go',   label: sharing ? 'Open share sheet' : 'Download and open draft', kind:'primary'},
-      {id:'email-copy', label:'Copy subject again'}
-    ]);
-
-    document.getElementById('email-copy').addEventListener('click', function(){
-      var ok = copySubject(subject);
-      this.textContent = ok ? 'Subject copied' : 'Copy failed';
-      var btn = this;
-      setTimeout(function(){ btn.textContent = 'Copy subject again'; }, 2000);
-    });
-
-    document.getElementById('email-go').addEventListener('click', function(){
-      if (sharing) shareBragSheet(subject); else emailFallback(subject);
-    });
-  });
-
-  function shareBragSheet(subject){
-    var file;
-    try {
-      var res = buildBragSheetPDF();
-      file = new File([res.blob], bragSheetFilename(), {type:'application/pdf'});
-    } catch(e){
-      alert('Could not build the PDF on this device.');
-      return;
-    }
-    navigator.share({files:[file], title: subject}).then(function(){
-      stepsPanel('Handed off', [
-        'If Mail opened, paste the subject, add the address from Discord, and send.'
-      ], [{id:'email-copy2', label:'Copy subject again'}]);
-      document.getElementById('email-copy2').addEventListener('click', function(){
-        var ok = copySubject(subject);
-        this.textContent = ok ? 'Subject copied' : 'Copy failed';
-      });
-    }).catch(function(err){
-      if (err && err.name === 'AbortError'){
-        stepsPanel('Cancelled', ['Nothing was sent. Tap <strong>Email it</strong> again when you are ready.'], []);
-        return;
-      }
-      emailFallback(subject);
-    });
-  }
-
-  function emailFallback(subject){
-    downloadBragSheetPDF();
-    stepsPanel('PDF downloaded', [
-      'The PDF saved as <code>' + bragSheetFilename() + '</code> \u2014 check your Downloads folder.',
-      'An empty draft is opening with the subject already set.',
-      'Attach that PDF, add the address from the Discord group, and send.',
-      'If no draft opened, your browser has no mail app linked \u2014 attach the downloaded PDF to an email yourself.'
-    ], []);
-    var body = 'The brag sheet PDF has been saved to this device. Attach it to this message before sending.';
-    setTimeout(function(){
-      window.location.href = 'mailto:?subject=' + encodeURIComponent(subject) +
-                             '&body=' + encodeURIComponent(body);
-    }, 700);
-  }
-
-  document.getElementById('pdfbtn').addEventListener('click', function(){
-    try {
-      downloadBragSheetPDF();
-    } catch(e){
-      alert('Could not build the PDF on this device. Use the Print button instead.');
-    }
-  });
-
-  document.getElementById('printbtn').addEventListener('click', function(){
-    buildPrintView();
-    window.print();
-  });
-  window.addEventListener('beforeprint', buildPrintView);
-
-  /* ---------- save / load ---------- */
-  document.getElementById('save').addEventListener('click', function(){
-    var data = {version:2, fields:{}, collaterals:collaterals(),
-                lines:document.getElementById('f_lines').value,
-                chars:document.getElementById('f_chars').value};
-    var f = fields();
-    for (var i = 0; i < f.length; i++) data.fields[f[i].id] = f[i].value;
-
-    var nm = (document.getElementById('f_name').value.trim() || 'bragsheet').replace(/[^A-Za-z0-9_-]/g,'_');
-    var blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = nm + '_brag_sheet.json';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  });
-
-  document.getElementById('loadbtn').addEventListener('click', function(){
-    document.getElementById('loadfile').click();
-  });
-
-  document.getElementById('loadfile').addEventListener('change', function(e){
-    var file = e.target.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(ev){
-      var data;
-      try { data = JSON.parse(ev.target.result); }
-      catch(err){ alert('That file is not a saved brag sheet.'); return; }
-      if (!data || !data.fields){ alert('That file is not a saved brag sheet.'); return; }
-
-      for (var id in data.fields){
-        var el = document.getElementById(id);
-        if (!el) continue;
-        // never let an empty saved value wipe a defaulted date
-        if (!data.fields[id] && (id === 'f_lasteval' || id === 'f_endeval')) continue;
-        el.value = data.fields[id];
-      }
-      if (data.lines) document.getElementById('f_lines').value = data.lines;
-      if (data.chars) document.getElementById('f_chars').value = data.chars;
-
-      collList.innerHTML = '';
-      var c = data.collaterals || [];
-      if (!c.length) addCollRow();
-      for (var i = 0; i < c.length; i++) addCollRow(c[i].duty, c[i].detail);
-
-      syncCpo();
-      updatePeriod();
-      refresh();
-      autosave();
-      e.target.value = '';
-    };
-    reader.readAsText(file);
-  });
-
-  window.addEventListener('load', function(){ updatePeriod(); });
-
-  document.getElementById('clear').addEventListener('click', function(){
-    if (!confirm('Clear everything on this sheet? Save a draft first if you want to keep it.')) return;
-    var els = document.querySelectorAll('[data-field]');
-    for (var i = 0; i < els.length; i++){
-      if (els[i].tagName === 'SELECT') els[i].selectedIndex = 0;
-      else els[i].value = '';
-    }
-    startEl.value = '2025-11-15';   // restore the period defaults
-    endEl.value   = '2026-11-15';
-    collList.innerHTML = '';
-    addCollRow();
-    updatePeriod();
-    output.className = '';
-    promptText.value = '';
-    wipeStore();
-    syncCpo();
-    refresh();
-    window.scrollTo(0, 0);
-  });
-
+  show('st-e6', 11);
+  show('st-e5', 3);
 })();
 </script>
 </body>
